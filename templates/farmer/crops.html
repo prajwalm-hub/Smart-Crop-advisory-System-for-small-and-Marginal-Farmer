@@ -1,0 +1,233 @@
+﻿{% extends 'base.html' %}
+{% block title %}My Crops – KrishiMitra{% endblock %}
+
+{% block content %}
+<style>
+.crop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; margin-bottom:28px; }
+
+.crop-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow:hidden; transition: all .25s;
+    position: relative;
+}
+.crop-card:hover { transform:translateY(-3px); box-shadow: var(--shadow); border-color:var(--border2); }
+.crop-card-top {
+    padding: 20px 20px 16px;
+    background: linear-gradient(135deg, #052e16 0%, #14532d 100%);
+    position: relative; overflow: hidden;
+}
+.crop-card-top::after { content:attr(data-emoji); position:absolute; right:-10px; bottom:-10px; font-size:4rem; opacity:.12; }
+.crop-chip {
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(34,197,94,.2); border:1px solid rgba(34,197,94,.3);
+    color:#86efac; padding:3px 12px; border-radius:99px; font-size:.72rem; font-weight:700;
+    margin-bottom:12px;
+}
+.crop-name { font-size:1.2rem; font-weight:800; color: var(--text); margin-bottom:4px; }
+.crop-season { font-size:.78rem; color:rgba(255,255,255,.6); }
+.crop-card-body { padding: 18px 20px; }
+.crop-stat-row { display:flex; gap:12px; margin-bottom:14px; }
+.crop-stat {
+    flex:1; background:var(--bg); border:1px solid var(--border);
+    border-radius:10px; padding:10px 12px; text-align:center;
+}
+.crop-stat .csv { font-size:1rem; font-weight:800; color:var(--text); }
+.crop-stat .csl { font-size:.62rem; color:var(--text3); font-weight:700; text-transform:uppercase; letter-spacing:.4px; margin-top:2px; }
+
+.crop-progress-label { display:flex; justify-content:space-between; font-size:.72rem; color:var(--text3); margin-bottom:6px; }
+.crop-actions { display:flex; gap:8px; margin-top:14px; }
+
+.status-growing { color:var(--green); }
+.status-harvested { color:#fbbf24; }
+.status-pending { color:#94a3b8; }
+
+/* Empty state */
+.crops-empty {
+    text-align:center; padding:60px 20px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+/* Add crop modal (Bootstrap-compatible) */
+.ks-modal {
+    display:none; position:fixed; inset:0; z-index:1000;
+    background:rgba(0,0,0,.6); align-items:center; justify-content:center;
+    backdrop-filter:blur(4px);
+}
+.ks-modal.open { display:flex; animation:fadeIn .2s ease; }
+.ks-modal-box {
+    background:var(--surface); border:1px solid var(--border2);
+    border-radius:var(--radius-lg); width:100%; max-width:520px;
+    margin:20px; overflow:hidden; animation:fadeIn .25s ease;
+}
+.ks-modal-head {
+    padding:18px 22px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:.9rem; font-weight:700; color:var(--text);
+}
+.ks-modal-close {
+    background:var(--surface2); border:none; color:var(--text2);
+    width:28px; height:28px; border-radius:50%; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem; transition:all .15s;
+}
+.ks-modal-close:hover { background:var(--surface); color:var(--text); }
+.ks-modal-body { padding:22px; }
+.ks-modal-foot { padding:16px 22px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:10px; }
+</style>
+
+<!-- Page header -->
+<div class="ks-page-header fade-in" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px">
+    <div>
+        <h1>
+            <span class="ph-icon" style="background:var(--green-bg);color:var(--green)">
+                <i class="fas fa-seedling"></i>
+            </span>
+            My Crops
+        </h1>
+        <p>Track your sowing, growth, and harvest schedule</p>
+    </div>
+    <button class="ks-btn ks-btn-green" onclick="openCropModal()">
+        <i class="fas fa-plus"></i> Add Crop
+    </button>
+</div>
+
+<!-- Stats strip -->
+<div style="display:grid;grid-template-columns:repeat(3,auto);gap:16px;margin-bottom:28px;width:fit-content" class="reveal">
+    <div class="ks-stat" style="min-width:160px">
+        <div class="si" style="background:var(--green-bg);color:var(--green)"><i class="fas fa-seedling"></i></div>
+        <div><div class="sv">{{ crops|length }}</div><div class="sl">Total Crops</div></div>
+    </div>
+    <div class="ks-stat" style="min-width:160px">
+        <div class="si" style="background:rgba(56,189,248,.12);color:#38bdf8"><i class="fas fa-chart-area"></i></div>
+        <div>
+            <div class="sv">{{ crops|selectattr('area')|sum(attribute='area')|round(1) }}</div>
+            <div class="sl">Total Acres</div>
+        </div>
+    </div>
+    <div class="ks-stat" style="min-width:160px">
+        <div class="si" style="background:rgba(245,158,11,.12);color:#fbbf24"><i class="fas fa-check-circle"></i></div>
+        <div>
+            <div class="sv">{{ crops|selectattr('status','equalto','growing')|list|length }}</div>
+            <div class="sl">Growing</div>
+        </div>
+    </div>
+</div>
+
+{% if crops %}
+<div class="crop-grid">
+    {% for crop in crops %}
+    {% set emojis = {'Rice':'🌾','Wheat':'🌾','Tomato':'🍅','Potato':'🥔','Corn':'🌽','Cotton':'🌱','Sugarcane':'🎋','Maize':'🌽','Onion':'🧅'} %}
+    <div class="crop-card reveal">
+        <div class="crop-card-top" data-emoji="{{ emojis.get(crop.crop_name,'🌿') }}">
+            <div class="crop-chip">
+                <i class="fas fa-circle" style="font-size:.4rem"></i>
+                {% if crop.status == 'growing' %}Growing{% elif crop.status == 'harvested' %}Harvested{% else %}Planned{% endif %}
+            </div>
+            <div class="crop-name">{{ emojis.get(crop.crop_name,'🌿') }} {{ crop.crop_name }}</div>
+            <div class="crop-season">{{ crop.season }} Season</div>
+        </div>
+        <div class="crop-card-body">
+            <div class="crop-stat-row">
+                <div class="crop-stat">
+                    <div class="csv">{{ crop.area }}</div>
+                    <div class="csl">Acres</div>
+                </div>
+                <div class="crop-stat">
+                    <div class="csv" style="font-size:.85rem">
+                        {{ crop.sowing_date.strftime('%d %b') if crop.sowing_date else '–' }}
+                    </div>
+                    <div class="csl">Sowed</div>
+                </div>
+                <div class="crop-stat">
+                    {% set days = ((crop.sowing_date and (now - crop.sowing_date).days) if crop.sowing_date else 0) %}
+                    <div class="csv">{{ days if days else '–' }}</div>
+                    <div class="csl">Days Old</div>
+                </div>
+            </div>
+
+            <!-- Growth progress bar -->
+            <div class="crop-progress-label">
+                <span>Growth Progress</span>
+                <span>{% if crop.status == 'harvested' %}100%{% elif crop.status == 'growing' %}{{ [days * 100 // 120, 95]|min }}%{% else %}0%{% endif %}</span>
+            </div>
+            <div class="ks-progress">
+                <div class="ks-progress-fill" style="width:{% if crop.status == 'harvested' %}100{% elif crop.status == 'growing' %}{{ [days * 100 // 120, 95]|min }}{% else %}0{% endif %}%"></div>
+            </div>
+
+            <div class="crop-actions">
+                <a href="/farmer/disease-detection?crop={{ crop.crop_name }}" class="ks-btn ks-btn-ghost ks-btn-sm" style="flex:1;justify-content:center">
+                    <i class="fas fa-microscope"></i> Scan
+                </a>
+                <a href="/farmer/crop-plan" class="ks-btn ks-btn-outline ks-btn-sm" style="flex:1;justify-content:center">
+                    <i class="fas fa-brain"></i> Plan
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="crops-empty fade-in">
+    <div style="font-size:3.5rem;margin-bottom:14px">🌱</div>
+    <h3 style="font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:8px">No crops added yet</h3>
+    <p style="font-size:.85rem;color:var(--text2);margin-bottom:20px">Start tracking your farm by adding your first crop.</p>
+    <button class="ks-btn ks-btn-green" onclick="openCropModal()">
+        <i class="fas fa-plus"></i> Add Your First Crop
+    </button>
+</div>
+{% endif %}
+
+<!-- Add Crop Modal -->
+<div class="ks-modal" id="cropModal" onclick="if(event.target===this)closeCropModal()">
+    <div class="ks-modal-box">
+        <div class="ks-modal-head">
+            <span><i class="fas fa-seedling" style="color:var(--green);margin-right:8px"></i> Add New Crop</span>
+            <button class="ks-modal-close" onclick="closeCropModal()">×</button>
+        </div>
+        <form method="POST">
+            <div class="ks-modal-body">
+                <div class="ks-form-group">
+                    <label class="ks-label">Crop Name</label>
+                    <select class="ks-select" name="crop_name" required>
+                        {% for c in ['Rice','Wheat','Cotton','Sugarcane','Maize','Tomato','Potato','Onion','Groundnut','Soybean','Corn','Mango','Banana','Grapes','Turmeric','Chilli','Garlic','Ginger','Bajra','Jowar','Ragi','Lentil','Chickpea','Mustard','Sunflower'] %}
+                        <option>{{c}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ks-form-group">
+                    <label class="ks-label">Season</label>
+                    <select class="ks-select" name="season">
+                        <option value="Kharif">Kharif (Jun – Nov)</option>
+                        <option value="Rabi">Rabi (Nov – Apr)</option>
+                        <option value="Zaid">Zaid (Mar – Jun)</option>
+                    </select>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="ks-form-group">
+                            <label class="ks-label">Area (acres)</label>
+                            <input type="number" step="0.1" class="ks-input" name="area" required placeholder="e.g. 2.5">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="ks-form-group">
+                            <label class="ks-label">Sowing Date</label>
+                            <input type="date" class="ks-input" name="sowing_date" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ks-modal-foot">
+                <button type="button" class="ks-btn ks-btn-ghost" onclick="closeCropModal()">Cancel</button>
+                <button type="submit" class="ks-btn ks-btn-green"><i class="fas fa-save"></i> Save Crop</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openCropModal()  { document.getElementById('cropModal').classList.add('open'); }
+function closeCropModal() { document.getElementById('cropModal').classList.remove('open'); }
+</script>
+{% endblock %}

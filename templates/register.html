@@ -1,0 +1,947 @@
+﻿{% extends 'base.html' %}
+{% block title %}Join KrishiMitra – Free Farmer Registration{% endblock %}
+
+{% block head_extra %}
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<style>
+  /* ═══════════════════════════════════════════
+   PHOTO BACKGROUND
+═══════════════════════════════════════════ */
+  .farm-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: url('/static/images/agri.jpg') center center / cover no-repeat;
+  }
+
+  .farm-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+        rgba(0, 30, 10, 0.62) 0%,
+        rgba(0, 20, 0, 0.45) 50%,
+        rgba(10, 40, 10, 0.60) 100%);
+  }
+
+  /* ═══ Page wrapper ═══ */
+  .reg-page {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    padding: 40px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .top-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50px;
+    padding: 8px 20px;
+    color: var(--text);
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+    margin-bottom: 24px;
+    animation: fadeDown .6s ease both;
+  }
+
+  @keyframes fadeDown {
+    from {
+      opacity: 0;
+      transform: translateY(-16px)
+    }
+
+    to {
+      opacity: 1;
+      transform: none
+    }
+  }
+
+  .reg-headline {
+    text-align: center;
+    color: var(--text);
+    margin-bottom: 32px;
+    animation: fadeDown .7s .1s ease both;
+  }
+
+  .reg-headline h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    color: var(--text);
+    text-shadow: 0 2px 0 #000, 0 4px 16px rgba(0, 0, 0, .95), 0 8px 32px rgba(0, 0, 0, .8), 2px 2px 0 rgba(0, 0, 0, .9);
+    margin: 0 0 8px;
+    line-height: 1.1;
+  }
+
+  .reg-headline p {
+    font-size: 1.05rem;
+    opacity: 1;
+    margin: 0;
+    color: #f0f0f0;
+    text-shadow: 0 1px 0 #000, 0 2px 12px rgba(0, 0, 0, .95), 0 4px 20px rgba(0, 0, 0, .8);
+  }
+
+
+  /* ═══ Card ═══ */
+  .reg-card {
+    width: 100%;
+    max-width: 780px;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(20px);
+    border-radius: 32px;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .6) inset;
+    overflow: hidden;
+    animation: cardRise .8s .3s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  @keyframes cardRise {
+    from {
+      opacity: 0;
+      transform: translateY(40px)
+    }
+
+    to {
+      opacity: 1;
+      transform: none
+    }
+  }
+
+  .card-top-bar {
+    background: linear-gradient(135deg, #0a6e3f 0%, #16a34a 40%, #22c55e 70%, #4ade80 100%);
+    padding: 28px 40px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-top-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .card-top-bar h2 {
+    color: var(--text);
+    font-size: 1.4rem;
+    font-weight: 900;
+    margin: 0 0 4px;
+    position: relative;
+  }
+
+  .card-top-bar p {
+    color: rgba(255, 255, 255, .85);
+    margin: 0;
+    font-size: .9rem;
+    position: relative;
+  }
+
+  .step-progress {
+    display: flex;
+    align-items: center;
+    background: #f0fdf4;
+    border-bottom: 1px solid #d1fae5;
+    padding: 16px 40px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    font-size: .78rem;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    transition: color .3s;
+  }
+
+  .step-item.active {
+    color: #16a34a;
+  }
+
+  .step-item.done {
+    color: #16a34a;
+  }
+
+  .step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .72rem;
+    font-weight: 800;
+    transition: all .3s;
+    flex-shrink: 0;
+  }
+
+  .step-item.active .step-dot {
+    background: #16a34a;
+    color: var(--text);
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, .2);
+  }
+
+  .step-item.done .step-dot {
+    background: #16a34a;
+    color: var(--text);
+  }
+
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: #e9ecef;
+    margin: 0 8px;
+    border-radius: 2px;
+    transition: background .3s;
+  }
+
+  .step-line.done {
+    background: #16a34a;
+  }
+
+  .reg-progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    border-radius: 0;
+    transition: width .4s ease;
+  }
+
+  .card-body-inner {
+    padding: 32px 40px 36px;
+  }
+
+  /* ═══ Form elements ═══ */
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 20px;
+  }
+
+  .sec-header:first-child {
+    margin-top: 0;
+  }
+
+  .sec-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .sec-icon.green {
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+  }
+
+  .sec-icon.blue {
+    background: linear-gradient(135deg, #2563eb, #60a5fa);
+  }
+
+  .sec-icon.amber {
+    background: linear-gradient(135deg, #d97706, #fbbf24);
+  }
+
+  .sec-title {
+    font-size: .95rem;
+    font-weight: 800;
+    color: #1a2e1a;
+    letter-spacing: .2px;
+  }
+
+  .sec-sub {
+    font-size: .75rem;
+    color: #9ca3af;
+    margin-top: 1px;
+  }
+
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, #e9ecef, transparent);
+  }
+
+  .f-label {
+    font-size: .72rem;
+    font-weight: 800;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .f-wrap {
+    position: relative;
+    margin-bottom: 18px;
+  }
+
+  .f-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
+    font-size: .85rem;
+    z-index: 2;
+  }
+
+  .f-input {
+    width: 100%;
+    padding: 13px 14px 13px 42px;
+    border: 2px solid #e9ecef;
+    border-radius: 14px;
+    font-size: .92rem;
+    font-family: inherit;
+    background: #f9fafb;
+    outline: none;
+    color: #111827;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .f-input:focus {
+    border-color: #16a34a;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, .1);
+  }
+
+  .f-input::placeholder {
+    color: #c4c9d4;
+  }
+
+  .f-input.err {
+    border-color: #ef4444;
+  }
+
+  .pw-track {
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .pw-fill {
+    height: 100%;
+    border-radius: 6px;
+    width: 0;
+    transition: width .3s, background .3s;
+  }
+
+  .pw-text {
+    font-size: .73rem;
+    margin-top: 4px;
+    height: 16px;
+  }
+
+  /* ═══ Crop chips ═══ */
+  .crop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .crop-chip input {
+    display: none;
+  }
+
+  .crop-chip label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 2px solid #e9ecef;
+    background: #f9fafb;
+    font-size: .78rem;
+    font-weight: 700;
+    color: #4b5563;
+    transition: all .18s;
+    text-align: center;
+    user-select: none;
+  }
+
+  .crop-chip label:hover {
+    border-color: #16a34a;
+    background: #f0fdf4;
+    color: #15803d;
+  }
+
+  .crop-chip input:checked+label {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #15803d;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+  }
+
+  .crop-chip .co {
+    font-size: 1.1rem;
+  }
+
+  /* ═══ Icon radio cards ═══ */
+  .icon-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+
+  .icon-card input {
+    display: none;
+  }
+
+  .icon-card label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 8px;
+    border-radius: 14px;
+    cursor: pointer;
+    border: 2px solid #e9ecef;
+    background: #f9fafb;
+    font-size: .76rem;
+    font-weight: 700;
+    color: #4b5563;
+    transition: all .18s;
+    text-align: center;
+  }
+
+  .icon-card label:hover {
+    border-color: #16a34a;
+    background: #f0fdf4;
+    color: #15803d;
+  }
+
+  .icon-card input:checked+label {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #15803d;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+  }
+
+  .icon-card .ci {
+    font-size: 1.5rem;
+  }
+
+  /* ═══ Soil cards ═══ */
+  .soil-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+
+  .soil-card input {
+    display: none;
+  }
+
+  .soil-card label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 2px solid #e9ecef;
+    background: #f9fafb;
+    font-size: .73rem;
+    font-weight: 700;
+    color: #4b5563;
+    transition: all .18s;
+    text-align: center;
+  }
+
+  .soil-card label:hover {
+    border-color: #a16207;
+    background: #fefce8;
+    color: #92400e;
+  }
+
+  .soil-card input:checked+label {
+    border-color: #d97706;
+    background: #fef3c7;
+    color: #92400e;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, .15);
+  }
+
+  .soil-card .si {
+    font-size: 1.4rem;
+  }
+
+  /* ═══ Buttons ═══ */
+  .btn-submit {
+    width: 100%;
+    background: linear-gradient(135deg, #0a6e3f 0%, #16a34a 50%, #22c55e 100%);
+    color: var(--text);
+    font-weight: 900;
+    font-size: 1.05rem;
+    padding: 17px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 8px 24px rgba(22, 163, 74, .35);
+    transition: transform .2s, box-shadow .2s;
+    margin-top: 12px;
+    letter-spacing: .3px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .15), transparent);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(22, 163, 74, .45);
+  }
+
+  .btn-submit:hover::before {
+    opacity: 1;
+  }
+
+  .btn-submit:active {
+    transform: translateY(0);
+  }
+
+  .flash-inner {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: .85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .flash-inner.danger {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .flash-inner.success {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+  }
+
+  .signin-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: .87rem;
+    color: #6b7280;
+  }
+
+  .signin-link a {
+    color: #16a34a;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .signin-link a:hover {
+    text-decoration: underline;
+  }
+
+  @media(max-width:600px) {
+    .card-body-inner {
+      padding: 24px 20px 28px;
+    }
+
+    .card-top-bar {
+      padding: 22px 20px 18px;
+    }
+
+    .step-progress {
+      padding: 14px 20px;
+    }
+
+    .step-item span {
+      display: none;
+    }
+
+    .crop-grid {
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    }
+  }
+</style>
+
+<!-- Photo Background -->
+<div class="farm-bg">
+  <div class="farm-bg-overlay"></div>
+</div>
+
+<!-- Page content -->
+<div class="reg-page">
+  <div class="top-badge"><span>🌾</span> KrishiMitra — India's Farmer Platform</div>
+  <div class="reg-headline">
+    <h1>{{ t('reg_headline1') }}<br>{{ t('reg_headline2') }}</h1>
+    <p>{{ t('reg_sub') }}</p>
+  </div>
+  <div class="reg-card">
+    <div class="card-top-bar">
+      <h2>🌱 {{ t('create_free_account') }}</h2>
+      <p>{{ t('takes_2_min') }}</p>
+    </div>
+    <div style="background:#e9ecef;height:4px;">
+      <div class="reg-progress-bar" id="regProgBar" style="width:33%;"></div>
+    </div>
+    <div class="step-progress">
+      <div class="step-item active" id="step1ind">
+        <div class="step-dot" id="dot1">1</div><span>{{ t('account_step') }}</span>
+      </div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-item" id="step2ind">
+        <div class="step-dot" id="dot2">2</div><span>{{ t('about_you_step') }}</span>
+      </div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-item" id="step3ind">
+        <div class="step-dot" id="dot3">3</div><span>{{ t('your_farm_step') }}</span>
+      </div>
+    </div>
+
+    <div class="card-body-inner">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="flash-inner {{ cat }}">
+        <i class="fas fa-{{ 'check-circle' if cat=='success' else 'exclamation-circle' }}"></i>{{ msg }}
+      </div>
+      {% endfor %}
+      {% endwith %}
+
+      <form method="POST" id="regForm" novalidate>
+
+        <!-- STEP 1: Account -->
+        <div class="step-panel" id="panel1">
+          <div class="sec-header">
+            <div class="sec-icon green"><i class="fas fa-user-shield"></i></div>
+            <div>
+              <div class="sec-title">{{ t('account_details') }}</div>
+              <div class="sec-sub">{{ t('your_login_creds') }}</div>
+            </div>
+            <div class="sec-line"></div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="f-label">{{ t('username') }}</label>
+              <div class="f-wrap">
+                <i class="fas fa-at f-icon"></i>
+                <input type="text" name="username" class="f-input" placeholder="e.g. ramu_kolar" required
+                  autocomplete="username" id="regUsername">
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label class="f-label">{{ t('email') }}</label>
+              <div class="f-wrap">
+                <i class="fas fa-envelope f-icon"></i>
+                <input type="email" name="email" class="f-input" placeholder="you@email.com" required
+                  autocomplete="email">
+              </div>
+            </div>
+          </div>
+          <label class="f-label">{{ t('password') }}</label>
+          <div class="f-wrap">
+            <i class="fas fa-lock f-icon"></i>
+            <input type="password" name="password" class="f-input" id="regPw" placeholder="Choose a strong password"
+              required autocomplete="new-password" oninput="checkStrength(this.value)" style="padding-right:44px;">
+            <button type="button" onclick="togglePw()"
+              style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#9ca3af;cursor:pointer;font-size:.9rem;z-index:3;">
+              <i class="fas fa-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+          <div class="pw-track">
+            <div class="pw-fill" id="pwFill"></div>
+          </div>
+          <div class="pw-text" id="pwText" style="color:#9ca3af;">&nbsp;</div>
+          <div style="margin-top:24px;display:flex;justify-content:flex-end;">
+            <button type="button" onclick="goStep(2)" class="btn-submit"
+              style="width:auto;padding:13px 40px;font-size:.95rem;">
+              {{ t('next_about_you') }} &nbsp;<i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: About You -->
+        <div class="step-panel" id="panel2" style="display:none;">
+          <div class="sec-header">
+            <div class="sec-icon blue"><i class="fas fa-id-card"></i></div>
+            <div>
+              <div class="sec-title">{{ t('about_you_header') }}</div>
+              <div class="sec-sub">{{ t('basic_details') }}</div>
+            </div>
+            <div class="sec-line"></div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="f-label">{{ t('full_name') }}</label>
+              <div class="f-wrap">
+                <i class="fas fa-user f-icon"></i>
+                <input type="text" name="full_name" class="f-input" placeholder="e.g. Ramu Naik" required>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label class="f-label">{{ t('mobile_lbl') }}</label>
+              <div class="f-wrap">
+                <i class="fas fa-phone f-icon"></i>
+                <input type="tel" name="phone" class="f-input" placeholder="10-digit mobile" required
+                  pattern="[6-9][0-9]{9}" title="Valid 10-digit Indian mobile">
+              </div>
+            </div>
+          </div>
+          <label class="f-label">{{ t('village_lbl') }}</label>
+          <div class="f-wrap">
+            <i class="fas fa-map-marker-alt f-icon"></i>
+            <input type="text" name="location" class="f-input" placeholder="e.g. Kolar, Karnataka" required>
+          </div>
+          <div class="row g-3" style="margin-top:2px;">
+            <div class="col-sm-6">
+              <label class="f-label">{{ t('state') }}</label>
+              <div class="f-wrap">
+                <i class="fas fa-map f-icon"></i>
+                <select name="state" class="f-input" required>
+                  <option value="">{{ t('select_state') }}</option>
+                  <option>Andhra Pradesh</option>
+                  <option>Arunachal Pradesh</option>
+                  <option>Assam</option>
+                  <option>Bihar</option>
+                  <option>Chhattisgarh</option>
+                  <option>Goa</option>
+                  <option>Gujarat</option>
+                  <option>Haryana</option>
+                  <option>Himachal Pradesh</option>
+                  <option>Jharkhand</option>
+                  <option>Karnataka</option>
+                  <option>Kerala</option>
+                  <option>Madhya Pradesh</option>
+                  <option>Maharashtra</option>
+                  <option>Manipur</option>
+                  <option>Meghalaya</option>
+                  <option>Mizoram</option>
+                  <option>Nagaland</option>
+                  <option>Odisha</option>
+                  <option>Punjab</option>
+                  <option>Rajasthan</option>
+                  <option>Sikkim</option>
+                  <option>Tamil Nadu</option>
+                  <option>Telangana</option>
+                  <option>Tripura</option>
+                  <option>Uttar Pradesh</option>
+                  <option>Uttarakhand</option>
+                  <option>West Bengal</option>
+                  <option>Andaman and Nicobar Islands</option>
+                  <option>Chandigarh</option>
+                  <option>Delhi</option>
+                  <option>Jammu and Kashmir</option>
+                  <option>Ladakh</option>
+                  <option>Lakshadweep</option>
+                  <option>Puducherry</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label class="f-label">{{ t('district') }}</label>
+              <div class="f-wrap">
+                <i class="fas fa-city f-icon"></i>
+                <input type="text" name="district" class="f-input" placeholder="e.g. Kolar">
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:24px;">
+            <button type="button" onclick="goStep(1)"
+              style="flex:1;max-width:140px;padding:13px;border-radius:14px;border:2px solid #e9ecef;background:#fff;color:#6b7280;font-weight:700;cursor:pointer;font-family:inherit;">
+              <i class="fas fa-arrow-left"></i> {{ t('back') }}
+            </button>
+            <button type="button" onclick="goStep(3)" class="btn-submit" style="flex:2;padding:13px;font-size:.95rem;">
+              {{ t('next_farm_details') }} &nbsp;<i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Farm Details -->
+        <div class="step-panel" id="panel3" style="display:none;">
+          <div class="sec-header">
+            <div class="sec-icon amber"><i class="fas fa-tractor"></i></div>
+            <div>
+              <div class="sec-title">{{ t('your_farm_header') }}</div>
+              <div class="sec-sub">{{ t('personalises_desc') }}</div>
+            </div>
+            <div class="sec-line"></div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="f-label">{{ t('land_size') }}</label>
+              <div class="f-wrap">
+                <i class="fas fa-ruler-combined f-icon"></i>
+                <input type="number" name="land_size" class="f-input" placeholder="e.g. 2.5" min="0" step="0.1">
+              </div>
+            </div>
+          </div>
+
+          <label class="f-label" style="margin-bottom:10px;">{{ t('soil_type') }} <span
+              style="color:#9ca3af;font-weight:500;text-transform:none;letter-spacing:0;">{{ t('optional_lbl')
+              }}</span></label>
+          <div class="soil-grid" style="margin-bottom:20px;">
+            {% set soils = [('Loamy','🟫','Most fertile'),('Black','⬛','Cotton belt'),('Red','🟥','Deccan
+            plateau'),('Sandy','🟡','Dry regions'),('Clay','🔵','Holds water'),('Alluvial','🌊','River
+            plains'),('Laterite','🧱','Hilly areas')] %}
+            {% for val, icon, tip in soils %}
+            <div class="soil-card">
+              <input type="radio" name="soil_type" id="soil_{{ val }}" value="{{ val }}">
+              <label for="soil_{{ val }}">
+                <span class="si">{{ icon }}</span><span>{{ val }}</span>
+                <span style="font-size:.65rem;color:#9ca3af;font-weight:500;">{{ tip }}</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <label class="f-label" style="margin-bottom:10px;">
+            Primary Crops <span style="color:#9ca3af;font-weight:500;text-transform:none;letter-spacing:0;">(Optional —
+              tap to select)</span>
+          </label>
+          <div class="crop-grid" style="margin-bottom:20px;">
+            {% set crops_data =
+            [('Rice','🌾'),('Wheat','🌾'),('Maize','🌽'),('Jowar','🌿'),('Bajra','🌿'),('Cotton','🌸'),('Sugarcane','🎋'),('Groundnut','🥜'),('Soybean','🫘'),('Sunflower','🌻'),('Tomato','🍅'),('Onion','🧅'),('Potato','🥔'),('Chilli','🌶️'),('Turmeric','🟡'),('Banana','🍌'),('Mango','🥭'),('Grapes','🍇'),('Pomegranate','🔴'),('Coconut','🥥')]
+            %}
+            {% for c, emoji in crops_data %}
+            <div class="crop-chip">
+              <input type="checkbox" name="primary_crops" id="crop_{{ c }}" value="{{ c }}">
+              <label for="crop_{{ c }}"><span class="co">{{ emoji }}</span>{{ c }}</label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <label class="f-label" style="margin-bottom:10px;">Irrigation Source <span
+              style="color:#9ca3af;font-weight:500;text-transform:none;letter-spacing:0;">(select all that
+              apply)</span></label>
+          <div class="icon-cards" style="margin-bottom:20px;">
+            {% set irrigations =
+            [('Rain-fed','🌧️','Rain-fed'),('Borewell','💧','Borewell'),('Canal','🌾','Canal'),('Drip','💦','Drip'),('Sprinkler','🌊','Sprinkler'),('Tank','🪣','Tank/Pond')]
+            %}
+            {% for val, icon, label in irrigations %}
+            <div class="icon-card">
+              <input type="checkbox" name="irrigation" id="irr_{{ val }}" value="{{ val }}">
+              <label for="irr_{{ val }}"><span class="ci">{{ icon }}</span>{{ label }}</label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <label class="f-label" style="margin-bottom:10px;">Farming Practice</label>
+          <div class="icon-cards" style="margin-bottom:8px;grid-template-columns:repeat(3,1fr);">
+            {% set ftypes = [('Traditional','🚜','Traditional'),('Organic','🌱','Organic'),('Mixed','🔄','Mixed')] %}
+            {% for val, icon, label in ftypes %}
+            <div class="icon-card">
+              <input type="radio" name="farming_type" id="ft_{{ val }}" value="{{ val }}">
+              <label for="ft_{{ val }}"><span class="ci">{{ icon }}</span>{{ label }}</label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:28px;">
+            <button type="button" onclick="goStep(2)"
+              style="flex:1;max-width:140px;padding:15px;border-radius:14px;border:2px solid #e9ecef;background:#fff;color:#6b7280;font-weight:700;cursor:pointer;font-family:inherit;">
+              <i class="fas fa-arrow-left"></i> {{ t('back') }}
+            </button>
+            <button type="submit" class="btn-submit" style="flex:2;">
+              <i class="fas fa-seedling"></i>&nbsp; {{ t('create_account') }} — It's Free
+            </button>
+          </div>
+        </div>
+
+      </form>
+      <div class="signin-link">{{ t('already_have_account') }} <a href="/login">{{ t('sign_in_here') }} →</a></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:28px;color:rgba(255,255,255,.5);font-size:.75rem;">
+    🔒 Your data is private &amp; secure. We never share without your permission.
+  </div>
+</div>
+
+<script>
+  /* Multi-step */
+  let currentStep = 1;
+  function goStep(n) {
+    if (n > currentStep) {
+      const panel = document.getElementById('panel' + currentStep);
+      let first = null;
+      panel.querySelectorAll('[required]').forEach(el => {
+        if (!el.value.trim()) { el.classList.add('err'); el.addEventListener('input', () => el.classList.remove('err'), { once: true }); if (!first) first = el; }
+      });
+      if (first) { first.focus(); return; }
+    }
+    document.getElementById('panel' + currentStep).style.display = 'none';
+    document.getElementById('panel' + n).style.display = 'block';
+    currentStep = n;
+    [1, 2, 3].forEach(i => {
+      const ind = document.getElementById('step' + i + 'ind');
+      const dot = document.getElementById('dot' + i);
+      ind.classList.remove('active', 'done');
+      dot.innerHTML = i < n ? '<i class="fas fa-check" style="font-size:.65rem;"></i>' : i;
+      if (i < n) ind.classList.add('done');
+      if (i === n) ind.classList.add('active');
+    });
+    document.getElementById('line1').classList.toggle('done', n > 1);
+    document.getElementById('line2').classList.toggle('done', n > 2);
+    document.getElementById('regProgBar').style.width = n === 1 ? '33%' : n === 2 ? '66%' : '100%';
+    document.querySelector('.reg-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* Password strength */
+  function checkStrength(pw) {
+    const fill = document.getElementById('pwFill');
+    const text = document.getElementById('pwText');
+    if (!pw) { fill.style.width = '0'; text.textContent = ''; return; }
+    let s = 0;
+    if (pw.length >= 8) s++; if (/[A-Z]/.test(pw)) s++; if (/[0-9]/.test(pw)) s++; if (/[^A-Za-z0-9]/.test(pw)) s++;
+    const lvl = [{ w: '25%', c: '#ef4444', t: 'Too weak' }, { w: '50%', c: '#f97316', t: 'Could be stronger' }, { w: '75%', c: '#eab308', t: 'Getting better' }, { w: '100%', c: '#16a34a', t: 'Strong password ✓' }];
+    const l = lvl[Math.max(0, s - 1)];
+    fill.style.width = l.w; fill.style.background = l.c; text.style.color = l.c; text.textContent = l.t;
+  }
+
+  /* Show/hide password */
+  function togglePw() {
+    const pw = document.getElementById('regPw'); const ic = document.getElementById('eyeIcon');
+    if (pw.type === 'password') { pw.type = 'text'; ic.className = 'fas fa-eye-slash'; }
+    else { pw.type = 'password'; ic.className = 'fas fa-eye'; }
+  }
+</script>
+{% endblock %}

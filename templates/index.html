@@ -1,0 +1,611 @@
+﻿{% extends 'base.html' %}
+{% block title %}KrishiMitra – Your Smart Farming Companion{% endblock %}
+{% block content %}
+<style>
+    /* ── Override body background on landing page only ── */
+    body {
+        background: #060f08 !important;
+    }
+
+    /* Remove ALL padding/margin wrapping the layout exclusively for this page */
+    .ks-main-inner {
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* ── Hero ── */
+    .hero-wrap {
+        position: relative;
+        min-height: 92vh;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        background-image: url('/static/images/website_pic.jpg');
+        background-size: cover;
+        background-position: center 40%;
+        background-repeat: no-repeat;
+    }
+
+    .hero-wrap::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to right, rgba(5, 20, 10, 0.82) 0%, rgba(5, 20, 10, 0.65) 55%, rgba(5, 20, 10, 0.25) 100%);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .hero-wrap>.container {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #90e0b0;
+        padding: 6px 18px;
+        border-radius: 50px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 22px;
+        backdrop-filter: blur(10px);
+    }
+
+    .hero-title {
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        font-weight: 900;
+        line-height: 1.15;
+        color: var(--text);
+        letter-spacing: -1px;
+    }
+
+    .hero-title span {
+        background: linear-gradient(90deg, #52e09c, #38bdf8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.68);
+        line-height: 1.75;
+        max-width: 520px;
+        font-weight: 400;
+    }
+
+    .btn-hero-primary {
+        background: linear-gradient(135deg, #38ef7d, #11998e);
+        color: #0d1b2a;
+        font-weight: 800;
+        padding: 16px 40px;
+        border-radius: 50px;
+        font-size: 1rem;
+        border: none;
+        box-shadow: 0 8px 30px rgba(56, 239, 125, 0.35);
+        transition: transform 0.2s, box-shadow 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-hero-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 40px rgba(56, 239, 125, 0.5);
+        color: #0d1b2a;
+    }
+
+    .btn-hero-ghost {
+        background: transparent;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        color: white;
+        font-weight: 600;
+        padding: 14px 32px;
+        border-radius: 50px;
+        font-size: 1rem;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-hero-ghost:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.5);
+        color: white;
+    }
+
+    /* ── Floating cards on hero right ── */
+    .hero-visual {
+        position: relative;
+        height: 420px;
+    }
+
+    .float-card {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 20px 24px;
+        color: white;
+        animation: floatUp 6s ease-in-out infinite;
+    }
+
+    .float-card:nth-child(2) {
+        animation-delay: -2s;
+    }
+
+    .float-card:nth-child(3) {
+        animation-delay: -4s;
+    }
+
+    @keyframes floatUp {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+
+    /* ── Stats strip ── */
+    .stats-strip {
+        background: #fff;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 28px 20px;
+    }
+
+    .stat-num {
+        font-size: 2.4rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #667eea, #52b788);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        font-weight: 500;
+        margin-top: 4px;
+    }
+
+    /* ── Features ── */
+    .features-wrap {
+        background: #f8faf9;
+    }
+
+    .feature-pill {
+        display: inline-block;
+        background: #e7f5ec;
+        color: #2d6a4f;
+        padding: 5px 16px;
+        border-radius: 50px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+    .feat-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 36px 28px;
+        height: 100%;
+        border: 1px solid #eef0f2;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feat-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        border-radius: 0 0 24px 24px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .feat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.10);
+    }
+
+    .feat-card:hover::after {
+        opacity: 1;
+    }
+
+    .feat-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.7rem;
+        margin-bottom: 20px;
+    }
+
+    .feat-card h5 {
+        font-weight: 800;
+        color: #1a2e1a;
+        margin-bottom: 10px;
+    }
+
+    .feat-card p {
+        color: #6c757d;
+        font-size: 0.92rem;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* ── Testimonials ── */
+    .testi-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 32px;
+        border: 1px solid #eef0f2;
+        height: 100%;
+        position: relative;
+    }
+
+    .testi-card::before {
+        content: '\201C';
+        position: absolute;
+        top: 16px;
+        left: 24px;
+        font-size: 5rem;
+        color: #e7f5ec;
+        font-family: Georgia, serif;
+        line-height: 1;
+    }
+
+    .testi-text {
+        color: #4a5568;
+        line-height: 1.75;
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .testi-author {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .testi-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1rem;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .testi-name {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #1a2e1a;
+    }
+
+    .testi-location {
+        font-size: 0.78rem;
+        color: #9ca3af;
+    }
+
+    /* ── CTA bottom ── */
+    .cta-bottom {
+        background: linear-gradient(135deg, #0d1b2a 0%, #0a3d2b 100%);
+        border-radius: 32px;
+        padding: 70px 50px;
+    }
+
+    /* ── How it works ── */
+    .step-num {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        font-weight: 900;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+</style>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<div class="hero-wrap">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 col-xl-6">
+                <div class="hero-badge">
+                    <span
+                        style="width:8px;height:8px;background:#52e09c;border-radius:50%;display:inline-block;animation:pulse 2s infinite"></span>
+                    {{ t('hero_badge') }}
+                </div>
+                <h1 class="hero-title mb-4">
+                    {{ t('hero_title_1') }}<br>
+                    <span>{{ t('hero_title_2') }}</span>
+                </h1>
+                <p class="hero-sub mb-5">
+                    {{ t('hero_sub') }}
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-5">
+                    <a href="/register" class="btn-hero-primary">
+                        {{ t('start_free_today') }} &nbsp;→
+                    </a>
+                    <a href="/login" class="btn-hero-ghost">
+                        {{ t('i_have_account') }}
+                    </a>
+                </div>
+                <div class="d-flex gap-4" style="color:rgba(255,255,255,0.5);font-size:0.82rem;">
+                    <span><i class="fas fa-check-circle" style="color:#52e09c"></i>&nbsp; {{ t('no_credit_card')
+                        }}</span>
+                    <span><i class="fas fa-check-circle" style="color:#52e09c"></i>&nbsp; {{ t('works_offline_badge')
+                        }}</span>
+                    <span><i class="fas fa-check-circle" style="color:#52e09c"></i>&nbsp; {{ t('five_languages')
+                        }}</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ STATS ═══════════════ -->
+<div class="stats-strip">
+    <div class="container">
+        <div class="row">
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="35">0</div>
+                    <div class="stat-label">{{ t('stat_crop_types') }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="28">0</div>
+                    <div class="stat-label">{{ t('stat_states_covered') }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="5">0</div>
+                    <div class="stat-label">{{ t('stat_languages') }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="6">0</div>
+                    <div class="stat-label">{{ t('stat_ai_modules') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ FEATURES ═══════════════ -->
+<div class="features-wrap py-6" style="padding:80px 0;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="feature-pill">{{ t('feat_section_pill') }}</div>
+            <h2 style="font-weight:900;color:#1a2e1a;font-size:2.4rem;">{{ t('feat_section_title') }}</h2>
+            <p class="text-muted mt-3" style="max-width:520px;margin:auto;font-size:1rem;">
+                {{ t('feat_section_sub') }}
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="feat-card" style="--c:#52b788">
+                    <div class="feat-icon" style="background:#e7f5ec;"><i class="fas fa-seedling"
+                            style="color:#52b788"></i></div>
+                    <h5>{{ t('feat_crop_rec_title') }}</h5>
+                    <p>{{ t('feat_crop_rec_desc') }}</p>
+                    <div
+                        style="height:4px;background:linear-gradient(90deg,#52b788,#38ef7d);border-radius:4px;margin-top:20px;width:40px;">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:#fce4ec;"><i class="fas fa-microscope"
+                            style="color:#e91e63"></i></div>
+                    <h5>{{ t('feat_disease_title') }}</h5>
+                    <p>{{ t('feat_disease_desc') }}</p>
+                    <div
+                        style="height:4px;background:linear-gradient(90deg,#e91e63,#f48fb1);border-radius:4px;margin-top:20px;width:40px;">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:#e3f2fd;"><i class="fas fa-cloud-sun-rain"
+                            style="color:#1976d2"></i></div>
+                    <h5>{{ t('feat_weather_title') }}</h5>
+                    <p>{{ t('feat_weather_desc') }}</p>
+                    <div
+                        style="height:4px;background:linear-gradient(90deg,#1976d2,#4fc3f7);border-radius:4px;margin-top:20px;width:40px;">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:#fff3e0;"><i class="fas fa-rupee-sign"
+                            style="color:#f57c00"></i></div>
+                    <h5>{{ t('feat_market_title') }}</h5>
+                    <p>{{ t('feat_market_desc') }}</p>
+                    <div
+                        style="height:4px;background:linear-gradient(90deg,#f57c00,#ffcc02);border-radius:4px;margin-top:20px;width:40px;">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:#f3e5f5;"><i class="fas fa-comments"
+                            style="color:#7b1fa2"></i></div>
+                    <h5>{{ t('feat_ai_title') }}</h5>
+                    <p>{{ t('feat_ai_desc') }}</p>
+                    <div
+                        style="height:4px;background:linear-gradient(90deg,#7b1fa2,#ce93d8);border-radius:4px;margin-top:20px;width:40px;">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:#e8f5e9;"><i class="fas fa-landmark"
+                            style="color:#388e3c"></i></div>
+                    <h5>{{ t('feat_govt_title') }}</h5>
+                    <p>{{ t('feat_govt_desc') }}</p>
+                    <div
+                        style="height:4px;background:linear-gradient(90deg,#388e3c,#81c784);border-radius:4px;margin-top:20px;width:40px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<div style="background:#fff;padding:80px 0;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="feature-pill">{{ t('how_it_works_pill') }}</div>
+            <h2 style="font-weight:900;color:#1a2e1a;font-size:2.2rem;">{{ t('how_it_works_title') }}</h2>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="step-num mx-auto">1</div>
+                <h5 style="font-weight:800;color:#1a2e1a;">{{ t('step1_title') }}</h5>
+                <p class="text-muted" style="font-size:0.92rem;">{{ t('step1_desc') }}</p>
+            </div>
+            <div class="col-md-4">
+                <div class="step-num mx-auto" style="background:linear-gradient(135deg,#11998e,#38ef7d)">2</div>
+                <h5 style="font-weight:800;color:#1a2e1a;">{{ t('step2_title') }}</h5>
+                <p class="text-muted" style="font-size:0.92rem;">{{ t('step2_desc') }}</p>
+            </div>
+            <div class="col-md-4">
+                <div class="step-num mx-auto" style="background:linear-gradient(135deg,#f57c00,#ffcc02)">3</div>
+                <h5 style="font-weight:800;color:#1a2e1a;">{{ t('step3_title') }}</h5>
+                <p class="text-muted" style="font-size:0.92rem;">{{ t('step3_desc') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ WHY KRISHIMITRA ═══════════════ -->
+<div style="background:#f8faf9;padding:80px 0;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="feature-pill">{{ t('why_pill') }}</div>
+            <h2 style="font-weight:900;color:#1a2e1a;font-size:2.2rem;">{{ t('why_title') }}</h2>
+            <p class="text-muted mt-2" style="max-width:580px;margin:auto;">{{ t('why_sub') }}</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feat-card h-100">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#52b788,#38ef7d)">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h5 class="feat-title">{{ t('why_realtime_title') }}</h5>
+                    <p class="feat-desc">{{ t('why_realtime_desc') }}</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feat-card h-100">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <h5 class="feat-title">{{ t('why_language_title') }}</h5>
+                    <p class="feat-desc">{{ t('why_language_desc') }}</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feat-card h-100">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#f57c00,#ffcc02)">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h5 class="feat-title">{{ t('why_offline_title') }}</h5>
+                    <p class="feat-desc">{{ t('why_offline_desc') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ BOTTOM CTA ═══════════════ -->
+<div style="padding:60px 20px;">
+    <div class="container">
+        <div class="cta-bottom text-center">
+            <div class="hero-badge d-inline-flex mb-4">{{ t('cta_badge') }}</div>
+            <h2 style="font-size:2.5rem;font-weight:900;color: var(--text);margin-bottom:16px;">
+                {{ t('cta_title') }}
+            </h2>
+            <p style="color:rgba(255,255,255,0.6);font-size:1.05rem;max-width:480px;margin:0 auto 36px;">
+                {{ t('cta_sub') }}
+            </p>
+            <a href="/register" class="btn-hero-primary" style="font-size:1.05rem;padding:18px 48px;">
+                <i class="fas fa-seedling"></i> &nbsp;{{ t('cta_btn') }}
+            </a>
+            <div class="mt-4" style="color:rgba(255,255,255,0.35);font-size:0.82rem;">
+                {{ t('cta_footer') }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Counter animation for stats
+    (function () {
+        const nums = document.querySelectorAll('.stat-num[data-target]');
+        const seen = new Set();
+        const run = (el) => {
+            if (seen.has(el)) return;
+            seen.add(el);
+            const target = +el.dataset.target;
+            const suffix = el.dataset.suffix || '+';
+            let start = 0;
+            const step = target / 60;
+            const tick = () => {
+                start = Math.min(start + step, target);
+                el.textContent = Math.floor(start) + (start >= target ? suffix : '');
+                if (start < target) requestAnimationFrame(tick);
+            };
+            tick();
+        };
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) run(e.target); });
+        }, { threshold: 0.5 });
+        nums.forEach(n => io.observe(n));
+    })();
+</script>
+{% endblock %}

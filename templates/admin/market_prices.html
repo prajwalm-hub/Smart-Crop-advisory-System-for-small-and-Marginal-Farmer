@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Market Prices{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h2><i class="fas fa-chart-line"></i> Manage Market Prices</h2>
+    
+    <button class="btn btn-success mt-3" data-bs-toggle="modal" data-bs-target="#addPriceModal">
+        <i class="fas fa-plus"></i> Add Price
+    </button>
+    
+    <div class="card mt-4">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr><th>Crop</th><th>State</th><th>Market</th><th>Min</th><th>Max</th><th>Modal</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for price in prices %}
+                    <tr>
+                        <td>{{ price.crop_name }}</td>
+                        <td>{{ price.state }}</td>
+                        <td>{{ price.market }}</td>
+                        <td>₹{{ price.min_price }}</td>
+                        <td>₹{{ price.max_price }}</td>
+                        <td>₹{{ price.modal_price }}</td>
+                        <td>{{ price.date.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addPriceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Market Price</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label>Crop Name</label>
+                        <input type="text" class="form-control" name="crop_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>State</label>
+                        <input type="text" class="form-control" name="state" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Market</label>
+                        <input type="text" class="form-control" name="market" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Min Price</label>
+                        <input type="number" class="form-control" name="min_price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Max Price</label>
+                        <input type="number" class="form-control" name="max_price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Modal Price</label>
+                        <input type="number" class="form-control" name="modal_price" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

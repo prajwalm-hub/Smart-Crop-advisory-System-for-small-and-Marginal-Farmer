@@ -1,0 +1,244 @@
+﻿{% extends 'base.html' %}
+{% block title %}Crop Intelligence – KrishiMitra{% endblock %}
+
+{% block content %}
+<style>
+/* ── Corporate Glassmorphism Overrides ──────────────────────── */
+.crops-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 32px; gap: 24px; flex-wrap: wrap;
+}
+.ch-left { flex: 1; min-width: 300px; }
+.ch-title { font-size: 2.2rem; font-weight: 800; color: var(--text); margin-bottom: 8px; display: flex; align-items: center; gap: 16px; letter-spacing: -0.5px; }
+.ch-icon-c { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, rgba(0,229,122,0.2), rgba(0,182,255,0.2)); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--green); box-shadow: 0 8px 24px var(--green-glow); }
+.ch-desc { font-size: 1rem; color: var(--text2); margin: 0; }
+
+.stats-ribbon {
+    display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; margin-bottom: 32px;
+}
+.ribbon-stat {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px 24px; min-width: 200px; display: flex; flex-direction: column; gap: 8px;
+    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+}
+.rs-lbl { font-size: .75rem; font-weight: 700; text-transform: uppercase; color: var(--text3); letter-spacing: 1px; }
+.rs-val { font-size: 1.8rem; font-weight: 800; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+
+/* Elegant Crop Cards */
+.crop-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px;
+}
+.cc-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 24px; position: relative; overflow: hidden; transition: all .4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex; flex-direction: column; gap: 20px; backdrop-filter: var(--glass-blur);
+}
+.cc-card:hover { border-color: rgba(255,255,255,0.15); box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+.cc-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.cc-title-grp { display: flex; align-items: center; gap: 16px; }
+.cc-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--text); }
+.cc-name { font-size: 1.3rem; font-weight: 800; color: var(--text); }
+.cc-season { font-size: .8rem; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+
+.cc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cc-meta-box { background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.cc-meta-lbl { font-size: .75rem; font-weight: 600; color: var(--text2); }
+.cc-meta-val { font-size: 1rem; font-weight: 700; color: var(--text); }
+
+.cc-progress { padding-top: 8px; border-top: 1px solid var(--border); margin-top: auto; }
+.cc-prog-head { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; margin-bottom: 12px; }
+.cc-prog-lbl { color: var(--text2); }
+.cc-prog-pct { color: var(--text); font-weight: 800; }
+.cc-bar-bg { height: 6px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden; }
+.cc-bar-fill { height: 100%; border-radius: 99px; box-shadow: 0 0 10px currentColor; transition: width 1s ease-in-out; }
+.cc-stage { font-size: .75rem; font-weight: 700; color: var(--text3); margin-top: 12px; display: flex; align-items: center; gap: 6px; }
+.cc-stage::before { content:''; display:inline-block; width:6px; height:6px; background: currentColor; border-radius:50%; }
+
+.cc-actions { position: absolute; top: 24px; right: 24px; display: flex; gap: 8px; }
+.del-btn { background: rgba(255,75,107,0.1); color: var(--red); border: 1px solid rgba(255,75,107,0.2); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .9rem; cursor: pointer; transition: all .2s; }
+.del-btn:hover { background: var(--red); color: var(--text); }
+
+/* Empty Dashboard */
+.empty-hero { background: var(--surface2); border: 1px dashed var(--border2); border-radius: 20px; padding: 60px 24px; text-align: center; max-width: 600px; margin: 0 auto; backdrop-filter: var(--glass-blur); }
+.empty-hero i { font-size: 3rem; color: var(--text3); margin-bottom: 24px; display: inline-block; padding: 24px; background: rgba(255,255,255,0.02); border-radius: 50%; border: 1px solid var(--border); }
+.empty-hero h3 { font-size: 1.4rem; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+.empty-hero p { color: var(--text2); font-size: .95rem; margin-bottom: 32px; line-height: 1.6; }
+
+/* Glass Modal Override */
+.cr-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(5,8,16,0.8); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; }
+.cr-modal-overlay.open { display: flex; animation: fadeIn .2s ease; }
+.cr-modal { background: var(--surface-solid); border: 1px solid var(--border2); border-radius: 24px; padding: 32px; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative; }
+.cr-modal-head { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+.cr-modal-head .m-icon { width: 48px; height: 48px; background: rgba(0,229,122,0.1); color: var(--green); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; border: 1px solid rgba(0,229,122,0.2); }
+.cr-modal-head h3 { font-size: 1.4rem; font-weight: 800; color: var(--text); margin: 0; }
+.fm-close { position: absolute; right: 24px; top: 24px; background: transparent; color: var(--text2); border: none; font-size: 1.2rem; cursor: pointer; transition: color .2s; }
+.fm-close:hover { color: var(--text); }
+</style>
+
+<div class="crops-header reveal">
+    <div class="ch-left">
+        <h1 class="ch-title">
+            <div class="ch-icon-c"><i class="fas fa-seedling"></i></div>
+            {{ t('my_crops') }}
+        </h1>
+        <p class="ch-desc">{{ t('crops_page_sub') }}</p>
+    </div>
+    <button class="ks-btn ks-btn-green" onclick="document.getElementById('addModal').classList.add('open')">
+        <i class="fas fa-plus"></i> {{ t('add_new_crop') }}
+    </button>
+</div>
+
+<div class="stats-ribbon reveal" style="transition-delay: 100ms;">
+    <div class="ribbon-stat">
+        <div class="rs-lbl">{{ t('active_crops') }}</div>
+        <div class="rs-val"><span>{{ crops|length }}</span> <i class="fas fa-layer-group" style="color:var(--text3);font-size:1.2rem;"></i></div>
+    </div>
+    <div class="ribbon-stat">
+        <div class="rs-lbl">{{ t('crop_health') }}</div>
+        <div class="rs-val"><span style="color:var(--green)">{{ crops|selectattr('status','equalto','active')|list|length }}</span> <i class="fas fa-check-circle" style="color:var(--green);font-size:1.2rem;opacity:0.2;"></i></div>
+    </div>
+    <div class="ribbon-stat">
+        <div class="rs-lbl">{{ t('total_area') }}</div>
+        <div class="rs-val"><span>{{ '%.1f'|format(crops|sum(attribute='area')) }}</span> <i class="fas fa-ruler-combined" style="color:var(--text3);font-size:1.2rem;"></i></div>
+    </div>
+    <div class="ribbon-stat">
+        <div class="rs-lbl">{{ t('harvested') }}</div>
+        <div class="rs-val"><span style="color:var(--blue)">{{ crops|selectattr('status','equalto','harvested')|list|length }}</span> <i class="fas fa-box" style="color:var(--blue);font-size:1.2rem;opacity:0.2;"></i></div>
+    </div>
+</div>
+
+{% if crops %}
+<div class="crop-grid">
+    {% set crop_icons = {'Rice':'fa-seedling','Wheat':'fa-seedling','Cotton':'fa-leaf','Sugarcane':'fa-tree','Maize':'fa-seedling','Tomato':'fa-apple-alt','Onion':'fa-circle','Potato':'fa-circle','Soybean':'fa-leaf','Groundnut':'fa-seedling'} %}
+    
+    {% for crop in crops %}
+        {% set icon = crop_icons.get(crop.crop_name, 'fa-leaf') %}
+        {% set s = (crop.status or 'active')|lower %}
+        
+        {% if crop.sowing_date and crop.expected_harvest %}
+            {% set total_days = (crop.expected_harvest - crop.sowing_date).days %}
+            {% set elapsed = (today - crop.sowing_date).days %}
+            {% if total_days > 0 %}
+                {% set pct = [((elapsed / total_days) * 100)|int, 100]|min %}
+                {% set pct = [pct, 0]|max %}
+            {% else %}
+                {% set pct = 0 %}
+            {% endif %}
+            {% set days_left = (crop.expected_harvest - today).days %}
+        {% else %}
+            {% set pct = 0 %}
+            {% set days_left = -1 %}
+            {% set elapsed = 0 %}
+        {% endif %}
+
+        {% if pct >= 90 %}{% set stage = t('stage_ripening') %}{% set bcolor = 'var(--yellow)' %}
+        {% elif pct >= 75 %}{% set stage = t('stage_grain_filling') %}{% set bcolor = 'var(--blue)' %}
+        {% elif pct >= 50 %}{% set stage = t('stage_flowering') %}{% set bcolor = 'var(--purple)' %}
+        {% elif pct >= 25 %}{% set stage = t('stage_active_veg') %}{% set bcolor = 'var(--green)' %}
+        {% else %}{% set stage = t('stage_germination') %}{% set bcolor = 'var(--text2)' %}{% endif %}
+
+    <div class="cc-card reveal" style="transition-delay: {{ loop.index0 * 50 }}ms;">
+        <div class="cc-actions">
+            {% if s == 'harvested' %}
+            <span class="ks-badge ks-badge-blue"><i class="fas fa-check"></i> {{ t('harvested') }}</span>
+            {% elif s == 'growing' %}
+            <span class="ks-badge ks-badge-yellow"><i class="fas fa-leaf"></i> {{ t('status') }}: {{ t('active') }}</span>
+            {% else %}
+            <span class="ks-badge ks-badge-green"><i class="fas fa-play"></i> {{ t('active') }}</span>
+            {% endif %}
+            <form method="POST" action="/farmer/crops/delete/{{ crop.id }}" onsubmit="return confirm('Permanently remove {{ crop.crop_name }} tracking data?')" style="margin:0;">
+                <button type="submit" class="del-btn" title="Remove Track"><i class="fas fa-trash"></i></button>
+            </form>
+        </div>
+
+        <div class="cc-header">
+            <div class="cc-title-grp">
+                <div class="cc-icon"><i class="fas {{ icon }}"></i></div>
+                <div>
+                    <div class="cc-name">{{ t('crop_' ~ crop.crop_name|lower) | default(crop.crop_name) }}</div>
+                    <div class="cc-season">{{ t(crop.season|upper) | default(crop.season) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cc-meta">
+            <div class="cc-meta-box">
+                <span class="cc-meta-lbl">{{ t('area') }}</span>
+                <span class="cc-meta-val">{{ crop.area }} {{ t('acres') }}</span>
+            </div>
+            <div class="cc-meta-box" style="border-right: none;">
+                <span class="cc-meta-lbl">{{ t('sowed_lbl') }}</span>
+                <span class="cc-meta-val">{{ elapsed }} {{ t('days_ago') }}</span>
+            </div>
+        </div>
+
+        <div class="cc-progress">
+            <div class="cc-prog-head">
+                <span class="cc-prog-lbl">{{ t('harvest_in') }}</span>
+                <span class="cc-prog-pct" style="color:{{ bcolor }}">{{ pct }}%</span>
+            </div>
+            <div class="cc-bar-bg">
+                <div class="cc-bar-fill" style="width:{{ pct }}%; background:{{ bcolor }}; color:{{ bcolor }}"></div>
+            </div>
+            <div class="cc-stage" style="color:{{ bcolor }}">{{ stage }} — 
+                <span style="color:var(--text3); font-weight:500;">
+                {% if days_left > 0 %}T-{{ days_left }} {{ t('days_remaining') }}{% elif days_left == 0 %}{{ t('harvest_window_open') }}{% else %}{{ t('overdue_harvested') }}{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-hero reveal">
+    <i class="fas fa-leaf"></i>
+    <h3>{{ t('no_crops_yet') }}</h3>
+    <p>{{ t('start_tracking_desc') }}</p>
+    <button class="ks-btn ks-btn-outline" onclick="document.getElementById('addModal').classList.add('open')">
+        {{ t('add_first_crop') }}
+    </button>
+</div>
+{% endif %}
+
+<!-- Add Crop Modal -->
+<div class="cr-modal-overlay" id="addModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="cr-modal">
+        <button class="fm-close" onclick="document.getElementById('addModal').classList.remove('open')"><i class="fas fa-times"></i></button>
+        <div class="cr-modal-head">
+            <div class="m-icon"><i class="fas fa-satellite-dish"></i></div>
+            <h3>{{ t('add_new_crop') }}</h3>
+        </div>
+        <form method="POST">
+            <div class="ks-form-group">
+                <label class="ks-label">{{ t('crop_name') }} <span style="color:var(--red)">*</span></label>
+                <select class="ks-select" name="crop_name" required>
+                    <option value="" disabled selected>-- Select --</option>
+                    <option>Rice</option><option>Wheat</option><option>Cotton</option>
+                    <option>Sugarcane</option><option>Maize</option><option>Tomato</option>
+                    <option>Onion</option><option>Potato</option><option>Soybean</option>
+                    <option>Groundnut</option>
+                </select>
+            </div>
+            <div class="ks-form-group">
+                <label class="ks-label">{{ t('season') }} <span style="color:var(--red)">*</span></label>
+                <select class="ks-select" name="season" required>
+                    <option value="Kharif">{{ t('kharif_season') }}</option>
+                    <option value="Rabi">{{ t('rabi_season') }}</option>
+                    <option value="Zaid">{{ t('zaid_season') }}</option>
+                </select>
+            </div>
+            <div class="ks-form-group">
+                <label class="ks-label">{{ t('total_area') }} ({{ t('acres') }}) <span style="color:var(--red)">*</span></label>
+                <input type="number" step="0.1" min="0.1" class="ks-input" name="area" required placeholder="e.g. 5.0">
+            </div>
+            <div class="ks-form-group">
+                <label class="ks-label">{{ t('sowing_date') }} <span style="color:var(--red)">*</span></label>
+                <input type="date" class="ks-input" name="sowing_date" required>
+            </div>
+            <button type="submit" class="ks-btn ks-btn-green ks-btn-full" style="margin-top:24px;">
+                <i class="fas fa-upload"></i> {{ t('save_crop') }}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

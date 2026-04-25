@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+{% block title %}Smart Alerts – KrishiMitra{% endblock %}
+
+{% block content %}
+<style>
+/* ═══════════════════════════════════════
+   SMART ALERTS  – Redesigned
+═══════════════════════════════════════ */
+
+/* Header */
+.na-hero {
+    background: linear-gradient(135deg, rgba(16,25,43,0.9) 0%, rgba(20,38,64,0.7) 100%);
+    border-radius: 20px; padding: 28px 36px;
+    border: 1px solid var(--border); backdrop-filter: var(--glass-blur);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+    margin-bottom: 24px; position: relative; overflow: hidden;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+}
+.na-hero::before {
+    content:''; position:absolute; top:-80px; right:80px; width:200px; height:200px;
+    background: radial-gradient(circle, rgba(0,182,255,0.12) 0%, transparent 70%);
+    filter: blur(40px); pointer-events:none;
+}
+.na-title { font-size: 1.7rem; font-weight: 800; color: var(--text); display:flex; align-items:center; gap:12px; letter-spacing:-0.4px; }
+.na-title i { color: var(--yellow); }
+.na-sub { font-size: .9rem; color: var(--text2); margin-top: 6px; }
+
+/* Live indicator */
+.live-dot {
+    display:inline-flex; align-items:center; gap:6px;
+    background: rgba(0,229,122,0.1); border:1px solid rgba(0,229,122,0.3);
+    padding:5px 12px; border-radius:99px; font-size:.75rem; font-weight:800; color:var(--green);
+}
+.live-dot::before {
+    content:''; width:7px; height:7px; background:var(--green); border-radius:50%;
+    animation: pulse-green 1.6s ease-in-out infinite;
+}
+@keyframes pulse-green { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.4)} }
+
+.na-send-btn {
+    background: rgba(0,182,255,0.12); border:1.5px solid rgba(0,182,255,0.35);
+    color: var(--blue); padding:10px 22px; border-radius:12px;
+    font-size:.85rem; font-weight:800; display:inline-flex; align-items:center; gap:8px;
+    cursor:pointer; transition:all .2s; font-family:inherit;
+}
+.na-send-btn:hover { background:var(--blue); color:#000; box-shadow:0 4px 16px rgba(0,182,255,0.3); }
+
+/* ── Stat Cards ── */
+.na-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+@media(max-width:800px) { .na-stats { grid-template-columns:repeat(2,1fr); } }
+
+.stat-card {
+    background: var(--surface2); border:1px solid var(--border);
+    border-radius:16px; padding:18px 20px;
+    display:flex; align-items:center; gap:14px;
+    position:relative; overflow:hidden;
+    transition: transform .2s;
+}
+.stat-card:hover { transform:translateY(-3px); }
+.stat-card::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:3px; }
+.sc-blue::after  { background:var(--blue);   box-shadow:0 0 8px var(--blue); }
+.sc-red::after   { background:var(--red);    box-shadow:0 0 8px var(--red); }
+.sc-yellow::after{ background:var(--yellow); box-shadow:0 0 8px var(--yellow); }
+.sc-green::after { background:var(--green);  box-shadow:0 0 8px var(--green); }
+
+.stat-icon {
+    width:46px; height:46px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0;
+}
+.si-blue   { background:rgba(0,182,255,0.12);   color:var(--blue); }
+.si-red    { background:rgba(255,75,107,0.12);  color:var(--red); }
+.si-yellow { background:rgba(245,166,35,0.12);  color:var(--yellow); }
+.si-green  { background:rgba(0,229,122,0.12);   color:var(--green); }
+
+.stat-num  { font-size:1.9rem; font-weight:900; color:var(--text); line-height:1; }
+.stat-lbl  { font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--text3); margin-top:3px; }
+
+/* ── Alert Feed ── */
+.feed-section { margin-bottom: 28px; }
+.feed-header {
+    display:flex; align-items:center; gap:10px;
+    font-size:.8rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--text2); margin-bottom:14px; padding-bottom:12px;
+    border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.feed-header .fh-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.fh-urgent { background:var(--red); box-shadow:0 0 8px var(--red); }
+.fh-important { background:var(--yellow); box-shadow:0 0 8px var(--yellow); }
+.feed-header .fh-count {
+    margin-left:auto; background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.1); border-radius:99px;
+    padding:2px 10px; font-size:.7rem; color:var(--text3);
+}
+
+/* Alert Card */
+.alert-card {
+    background: var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:18px 20px;
+    display:flex; align-items:flex-start; gap:16px;
+    transition: all .22s; margin-bottom:10px;
+    border-left:4px solid;
+}
+.alert-card:hover { background:rgba(255,255,255,0.025); transform:translateX(4px); }
+.alert-card:last-child { margin-bottom:0; }
+.ac-urgent   { border-left-color:var(--red); }
+.ac-important{ border-left-color:var(--yellow); }
+.ac-info     { border-left-color:var(--blue); }
+
+.alert-icon {
+    width:42px; height:42px; border-radius:11px;
+    background:rgba(255,255,255,0.05); display:flex; align-items:center;
+    justify-content:center; font-size:1.15rem; flex-shrink:0;
+}
+
+.alert-body { flex:1; min-width:0; }
+.alert-title { font-size:.95rem; font-weight:800; color:var(--text); margin-bottom:5px; }
+.alert-msg { font-size:.85rem; color:var(--text2); line-height:1.55; }
+
+.alert-footer { display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+.badge-sev {
+    font-size:.68rem; font-weight:800; padding:3px 10px;
+    border-radius:6px; text-transform:uppercase; letter-spacing:.8px;
+}
+.badge-urgent   { background:rgba(255,75,107,0.15);  color:var(--red);    border:1px solid rgba(255,75,107,0.3); }
+.badge-important{ background:rgba(245,166,35,0.15);  color:var(--yellow); border:1px solid rgba(245,166,35,0.3); }
+.badge-type {
+    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+    color:var(--text3); font-size:.68rem; font-weight:700;
+    padding:3px 10px; border-radius:6px; text-transform:uppercase;
+}
+.alert-action {
+    margin-left:auto; color:var(--text2); font-size:.8rem; font-weight:700;
+    text-decoration:none; padding:5px 14px;
+    background:rgba(255,255,255,0.05); border:1px solid var(--border);
+    border-radius:8px; transition:all .18s; white-space:nowrap;
+}
+.alert-action:hover { background:rgba(255,255,255,0.1); color:var(--text); border-color:rgba(255,255,255,0.2); }
+
+/* ── All Clear State ── */
+.all-clear-card {
+    background: var(--surface2); border:1px solid rgba(0,229,122,0.2);
+    border-radius:20px; padding:60px 32px; text-align:center;
+    position:relative; overflow:hidden;
+}
+.all-clear-card::before {
+    content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:300px; height:300px;
+    background:radial-gradient(circle, rgba(0,229,122,0.08) 0%, transparent 70%);
+    pointer-events:none;
+}
+.ac-glow { font-size:4rem; margin-bottom:20px; filter:drop-shadow(0 0 24px rgba(0,229,122,0.5)); }
+.ac-title { font-size:1.3rem; font-weight:800; color:var(--text); margin-bottom:10px; }
+.ac-sub { font-size:.9rem; color:var(--text2); max-width:380px; margin:0 auto; line-height:1.65; }
+.ac-badge {
+    display:inline-flex; align-items:center; gap:6px; margin-top:20px;
+    background:rgba(0,229,122,0.1); border:1px solid rgba(0,229,122,0.3);
+    color:var(--green); padding:6px 16px; border-radius:99px; font-size:.8rem; font-weight:800;
+}
+
+/* ── Email Panel ── */
+.email-panel {
+    background: var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:24px; margin-top:28px;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:16px;
+}
+.ep-left { display:flex; align-items:center; gap:14px; }
+.ep-icon { width:44px; height:44px; border-radius:12px; background:rgba(0,182,255,0.1); color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+.ep-title { font-size:.95rem; font-weight:800; color:var(--text); }
+.ep-sub { font-size:.8rem; color:var(--text3); margin-top:2px; }
+
+#sendResult { margin-top:12px; width:100%; }
+</style>
+
+<!-- ── Header ── -->
+<div class="na-hero reveal">
+    <div>
+        <div class="na-title"><i class="fas fa-bell"></i> {{ t('notif_title') }}</div>
+        <div class="na-sub">{{ t('notif_sub') }}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="live-dot">Live Monitoring</div>
+        <button class="na-send-btn" onclick="doSendEmail(this)">
+            <i class="fas fa-paper-plane"></i> {{ t('send_all_email') }}
+        </button>
+    </div>
+</div>
+
+<!-- ── Stats ── -->
+<div class="na-stats reveal" style="transition-delay:50ms;">
+    <div class="stat-card sc-blue">
+        <div class="stat-icon si-blue"><i class="fas fa-layer-group"></i></div>
+        <div>
+            <div class="stat-num">{{ notifications|length }}</div>
+            <div class="stat-lbl">{{ t('total_alerts') }}</div>
+        </div>
+    </div>
+    <div class="stat-card sc-red">
+        <div class="stat-icon si-red"><i class="fas fa-exclamation-triangle"></i></div>
+        <div>
+            <div class="stat-num">{{ notifications|selectattr('severity','equalto','high')|list|length }}</div>
+            <div class="stat-lbl">{{ t('high_priority') }}</div>
+        </div>
+    </div>
+    <div class="stat-card sc-yellow">
+        <div class="stat-icon si-yellow"><i class="fas fa-cloud-showers-heavy"></i></div>
+        <div>
+            <div class="stat-num">{{ notifications|selectattr('type','equalto','weather')|list|length }}</div>
+            <div class="stat-lbl">{{ t('weather_alerts') }}</div>
+        </div>
+    </div>
+    <div class="stat-card sc-green">
+        <div class="stat-icon si-green"><i class="fas fa-chart-line"></i></div>
+        <div>
+            <div class="stat-num">{{ notifications|selectattr('type','equalto','price')|list|length }}</div>
+            <div class="stat-lbl">{{ t('price_alerts_lbl') }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Alert Feed ── -->
+{% set high_n   = notifications|selectattr('severity','equalto','high')|list %}
+{% set medium_n = notifications|selectattr('severity','equalto','medium')|list %}
+{% set other_n  = notifications|rejectattr('severity','equalto','high')|rejectattr('severity','equalto','medium')|list %}
+
+{% if notifications %}
+
+    {% if high_n %}
+    <div class="feed-section reveal" style="transition-delay:100ms;">
+        <div class="feed-header">
+            <span class="fh-dot fh-urgent"></span> {{ t('urgent_alerts') }}
+            <span class="fh-count">{{ high_n|length }}</span>
+        </div>
+        {% for n in high_n %}
+        <div class="alert-card ac-urgent">
+            <div class="alert-icon">🚨</div>
+            <div class="alert-body">
+                <div class="alert-title">{{ n.title }}</div>
+                <div class="alert-msg">{{ n.message }}</div>
+                <div class="alert-footer">
+                    <span class="badge-sev badge-urgent">{{ t('urgent_badge') }}</span>
+                    <span class="badge-type">{{ n.type }}</span>
+                    <a href="{{ n.link }}" class="alert-action">{{ n.action }} →</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if medium_n %}
+    <div class="feed-section reveal" style="transition-delay:150ms;">
+        <div class="feed-header">
+            <span class="fh-dot fh-important"></span> {{ t('important_alerts') }}
+            <span class="fh-count">{{ medium_n|length }}</span>
+        </div>
+        {% for n in medium_n %}
+        <div class="alert-card ac-important">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-body">
+                <div class="alert-title">{{ n.title }}</div>
+                <div class="alert-msg">{{ n.message }}</div>
+                <div class="alert-footer">
+                    <span class="badge-sev badge-important">{{ t('important_badge') }}</span>
+                    <span class="badge-type">{{ n.type }}</span>
+                    <a href="{{ n.link }}" class="alert-action">{{ n.action }} →</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if other_n %}
+    <div class="feed-section reveal" style="transition-delay:200ms;">
+        <div class="feed-header">
+            <span class="fh-dot" style="background:var(--blue);box-shadow:0 0 8px var(--blue);"></span>
+            Farm Updates
+            <span class="fh-count">{{ other_n|length }}</span>
+        </div>
+        {% for n in other_n %}
+        <div class="alert-card ac-info">
+            <div class="alert-icon">📋</div>
+            <div class="alert-body">
+                <div class="alert-title">{{ n.title }}</div>
+                <div class="alert-msg">{{ n.message }}</div>
+                <div class="alert-footer">
+                    <span class="badge-type">{{ n.type }}</span>
+                    <a href="{{ n.link }}" class="alert-action">{{ n.action }} →</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+{% else %}
+<!-- All Clear -->
+<div class="all-clear-card reveal" style="transition-delay:100ms;">
+    <div class="ac-glow">🛡️</div>
+    <div class="ac-title">{{ t('all_clear') }}</div>
+    <div class="ac-sub">{{ t('no_alerts_msg') }}</div>
+    <div><span class="ac-badge"><i class="fas fa-check-circle"></i> All Systems Normal</span></div>
+</div>
+{% endif %}
+
+<!-- ── Send to Email ── -->
+<div class="email-panel reveal" style="transition-delay:220ms;">
+    <div class="ep-left">
+        <div class="ep-icon"><i class="fas fa-envelope"></i></div>
+        <div>
+            <div class="ep-title">{{ t('send_alerts_title') }}</div>
+            <div class="ep-sub">{{ t('send_alerts_desc') }}</div>
+        </div>
+    </div>
+    <button class="na-send-btn" onclick="doSendEmail(this)" style="white-space:nowrap;">
+        <i class="fas fa-envelope-open-text"></i> {{ t('send_email_btn') }}
+    </button>
+    <div id="sendResult"></div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function renderResponse(msg, ok) {
+    const box = document.getElementById('sendResult');
+    const clr = ok ? 'var(--green)' : 'var(--red)';
+    const ico = ok ? 'fa-check-circle' : 'fa-exclamation-triangle';
+    box.innerHTML = `<div style="background:rgba(255,255,255,0.04);border:1px solid ${clr};border-left:4px solid ${clr};padding:10px 16px;border-radius:8px;font-size:.85rem;font-weight:700;color:var(--text);margin-top:8px;"><i class="fas ${ico}" style="color:${clr};margin-right:8px"></i>${msg}</div>`;
+}
+
+function doSendEmail(btn) {
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Sending...';
+    fetch('/api/send-notification-email', { method: 'POST' })
+        .then(r => r.json())
+        .then(d => renderResponse(d.message, d.success))
+        .catch(() => renderResponse('Could not send. Please try again.', false))
+        .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
+}
+</script>
+{% endblock %}

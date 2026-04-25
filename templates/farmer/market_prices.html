@@ -1,0 +1,130 @@
+﻿{% extends 'base.html' %}
+{% block title %}Mandi Prices – KrishiMitra{% endblock %}
+
+{% block head_extra %}
+<style>
+body { background: #eef4f8; }
+.mp-page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 48px; }
+
+/* Header */
+.mp-header {
+  background: linear-gradient(135deg,#0a2e1e 0%,#155e3a 60%,#1a7a4a 100%);
+  border-radius: 24px; padding: 28px 36px; color: var(--text);
+  margin-bottom: 28px; box-shadow: 0 10px 36px rgba(10,46,30,.28);
+  position:relative; overflow:hidden;
+}
+.mp-header::after { content:''; position:absolute; top:-50px; right:-50px; width:190px; height:190px; border-radius:50%; background:rgba(255,255,255,.05); pointer-events:none; }
+.mp-header h1 { font-size:1.6rem; font-weight:900; margin:0 0 6px; }
+.mp-header p  { font-size:.88rem; opacity:.8; margin:0; }
+
+/* Search + Filter bar */
+.mp-toolbar {
+  background:#fff; border-radius:16px; padding:18px 24px;
+  box-shadow:0 3px 14px rgba(0,0,0,.07); margin-bottom:22px;
+  display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+}
+.mp-search {
+  flex:1; min-width:200px; border:2px solid #e0ede6; border-radius:12px;
+  padding:10px 16px; font-size:.9rem; outline:none; background:#f8fdf9;
+  transition:border-color .2s; font-family:inherit;
+}
+.mp-search:focus { border-color:#52b788; background:#fff; }
+.mp-label { font-size:.8rem; font-weight:700; color:#6b7280; white-space:nowrap; }
+
+/* Table card */
+.mp-card {
+  background:#fff; border-radius:20px;
+  box-shadow:0 4px 22px rgba(0,0,0,.07); overflow:hidden;
+}
+.mp-table { width:100%; border-collapse:collapse; }
+.mp-table thead th {
+  background:#0a2e1e; color: var(--text); padding:14px 18px;
+  font-size:.76rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase;
+  white-space:nowrap;
+}
+.mp-table tbody tr { border-bottom:1px solid #f0f4f0; transition:background .15s; }
+.mp-table tbody tr:hover { background:#f0fdf4; }
+.mp-table tbody td { padding:14px 18px; font-size:.88rem; color:#374151; vertical-align:middle; }
+.crop-pill {
+  display:inline-flex; align-items:center; gap:6px;
+  background:#dcfce7; color:#15803d; border-radius:8px;
+  padding:4px 12px; font-weight:700; font-size:.82rem;
+}
+.price-modal { font-size:1rem; font-weight:900; color:#0a2e1e; }
+.price-min { font-size:.8rem; color:#22c55e; font-weight:600; }
+.price-max { font-size:.8rem; color:#dc2626; font-weight:600; }
+.empty-row td { text-align:center; padding:48px; color:#9ca3af; }
+
+/* Responsive */
+@media(max-width:600px){ .mp-table thead th:nth-child(3), .mp-table tbody td:nth-child(3),
+  .mp-table thead th:nth-child(4), .mp-table tbody td:nth-child(4) { display:none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mp-page">
+
+  <div class="mp-header">
+    <h1><i class="fas fa-rupee-sign"></i> Mandi Market Prices</h1>
+    <p>Live crop prices from mandis across India · Updated daily</p>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="mp-toolbar">
+    <span class="mp-label"><i class="fas fa-search"></i></span>
+    <input type="text" class="mp-search" id="mpSearch" placeholder="Search crop, state or market…">
+    <span class="mp-label">{{ prices|length if prices else 0 }} records</span>
+  </div>
+
+  <!-- Table -->
+  <div class="mp-card">
+    <div style="overflow-x:auto;">
+      <table class="mp-table" id="mpTable">
+        <thead>
+          <tr>
+            <th>Crop</th>
+            <th>State</th>
+            <th>Market</th>
+            <th>Min Price</th>
+            <th>Max Price</th>
+            <th>Modal Price</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="mpBody">
+          {% if prices %}
+            {% for price in prices %}
+            <tr>
+              <td><span class="crop-pill">🌾 {{ price.crop_name }}</span></td>
+              <td>{{ price.state }}</td>
+              <td>{{ price.market }}</td>
+              <td><span class="price-min">₹{{ price.min_price }}</span></td>
+              <td><span class="price-max">₹{{ price.max_price }}</span></td>
+              <td><span class="price-modal">₹{{ price.modal_price }}</span></td>
+              <td style="color:#9ca3af;font-size:.82rem;">{{ price.date.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr class="empty-row"><td colspan="7">
+              <div style="font-size:2.5rem;margin-bottom:12px;">📊</div>
+              No market price data available yet.
+            </td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('mpSearch').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#mpBody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

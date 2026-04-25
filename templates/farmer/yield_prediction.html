@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Yield Prediction{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="fas fa-chart-line"></i> Crop Yield Prediction</h2>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Predict Your Crop Yield</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="form-group">
+                            <label>Crop Type</label>
+                            <select name="crop_type" class="form-control" required>
+                                <option value="">Select Crop</option>
+                                <option value="rice">Rice</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="sugarcane">Sugarcane</option>
+                                <option value="maize">Maize</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Area (hectares)</label>
+                            <input type="number" name="area" class="form-control" step="0.1" min="0.1" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Predict Yield</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        {% if prediction %}
+        <div class="col-md-6">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5>Yield Prediction for {{ crop_type|title }}</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="text-success">{{ prediction.predicted_yield }} {{ prediction.unit }}</h3>
+                    <p class="text-muted">Confidence: {{ (prediction.confidence * 100)|round }}%</p>
+                    
+                    <hr>
+                    
+                    <h6>Impact Factors:</h6>
+                    <div class="row">
+                        <div class="col-4">
+                            <small>Temperature</small>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: {{ (prediction.factors.temperature_impact * 100)|round }}%"></div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <small>Rainfall</small>
+                            <div class="progress">
+                                <div class="progress-bar bg-info" style="width: {{ (prediction.factors.rainfall_impact * 100)|round }}%"></div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <small>Soil pH</small>
+                            <div class="progress">
+                                <div class="progress-bar bg-warning" style="width: {{ (prediction.factors.soil_ph_impact * 100)|round }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

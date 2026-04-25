@@ -1,0 +1,76 @@
+# ============================
+# Environment & Secrets
+# ============================
+.env
+*.env
+.env.*
+!.env.example
+
+# ============================
+# Python
+# ============================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ============================
+# Virtual Environments
+# ============================
+.venv/
+venv/
+env/
+ENV/
+.sixth/
+
+# ============================
+# Flask / SQLite Database
+# ============================
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# ============================
+# ML Model Artifacts (large files)
+# ============================
+ml_models/*.h5
+ml_models/*.pkl
+ml_models/*.pth
+ml_models/*.pt
+ml_models/*.bin
+ml_models/*.onnx
+
+# ============================
+# Logs & Training Artifacts
+# ============================
+training_log.txt
+training_err.txt
+*.log
+
+# ============================
+# IDE / Editor
+# ============================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ============================
+# Node / Build
+# ============================
+node_modules/
+dist/
+build/
+
+# ============================
+# Misc
+# ============================
+*.pptx
+*.zip
+*.tar.gz

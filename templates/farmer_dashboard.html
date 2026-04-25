@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – KrishiMitra{% endblock %}
+{% block content %}
+<style>
+/* Dashboard Glassmorphism */
+.dash-hero {
+    position: relative;
+    padding: 40px; border-radius: 24px;
+    background: linear-gradient(135deg, rgba(16,25,43,0.8) 0%, rgba(20,38,64,0.6) 100%);
+    backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08);
+    overflow: hidden; margin-bottom: 32px; box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+}
+.dash-hero::before {
+    content: ''; position: absolute; right: -50px; top: -100px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,122,0.15) 0%, transparent 70%); filter: blur(40px);
+}
+.hero-content { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
+.hero-title { font-size: 2.2rem; font-weight: 800; color: var(--text); margin-bottom: 8px; letter-spacing: -0.5px; }
+.hero-subtitle { font-size: 1.05rem; color: var(--text2); margin-bottom: 24px; }
+.hero-stats { display: flex; gap: 24px; }
+.h-stat { background: rgba(0,0,0,0.2); padding: 12px 24px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+.h-val { font-size: 1.4rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.h-lbl { font-size: .8rem; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+.hero-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #00B6FF); box-shadow: 0 0 0 6px rgba(0,229,122,0.1); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: #000; }
+
+.section-head { font-size: 1.25rem; font-weight: 700; color: var(--text); margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+.section-head::before { content: ''; display: block; width: 4px; height: 20px; background: var(--green); border-radius: 4px; }
+
+/* Grid Layouts */
+.widget-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 40px; }
+@media (max-width: 1024px) { .widget-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 40px; }
+@media (max-width: 1024px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .feature-grid { grid-template-columns: 1fr; } }
+
+/* Modern Feature Cards */
+.feat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 24px; text-decoration: none; position: relative; overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column;
+}
+.feat-card:hover { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.15); }
+.feat-icon {
+    width: 60px; height: 60px; border-radius: 16px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+    background: rgba(255,255,255,0.03); color: var(--text); border: 1px solid rgba(255,255,255,0.05);
+    transition: all .3s;
+}
+.feat-card:hover .feat-icon { transform: scale(1.1) rotate(-5deg); }
+.feat-title { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.feat-desc { font-size: .85rem; color: var(--text2); line-height: 1.6; margin-bottom: 24px; flex: 1; }
+.feat-action {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; font-weight: 700;
+    color: var(--ac-color, var(--green)); padding-top: 16px; border-top: 1px solid var(--border);
+}
+.feat-action i { transition: transform .3s; }
+.feat-card:hover .feat-action i { transform: translateX(8px); }
+
+/* Quick Insights Widgets */
+.insight-box { background: var(--surface2); padding: 24px; border-radius: 20px; border: 1px solid var(--border); position: relative; overflow: hidden; transition: transform .3s; }
+.insight-box:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.1); box-shadow: var(--shadow); }
+.insight-box .i-icon { position: absolute; right: -15px; bottom: -15px; font-size: 5rem; opacity: 0.03; transition: transform .5s; }
+.insight-box:hover .i-icon { transform: scale(1.1) rotate(10deg); }
+.insight-title { font-size: .9rem; font-weight: 600; color: var(--text2); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.insight-val { font-size: 2rem; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+.insight-delta { font-size: .75rem; font-weight: 700; padding: 6px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
+.delta-pos { background: rgba(0,229,122,0.1); color: var(--green); border: 1px solid rgba(0,229,122,0.2); }
+.delta-neg { background: rgba(255,75,107,0.1); color: var(--red); border: 1px solid rgba(255,75,107,0.2); }
+.delta-neu { background: rgba(0,182,255,0.1); color: var(--blue); border: 1px solid rgba(0,182,255,0.2); }
+
+.charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 40px; }
+@media (max-width: 1024px) { .charts-row { grid-template-columns: 1fr; } }
+</style>
+
+<div class="dash-hero reveal">
+    <div class="hero-content">
+        <div>
+            <h1 class="hero-title">
+                <span id="greetingTxt">{{ t('good_morning') }}</span>, 
+                <span style="color:var(--green)">{{ profile.full_name.split()[0] if profile and profile.full_name else current_user.username }}</span>
+            </h1>
+            <p class="hero-subtitle">{{ t('dash_hero_sub') }}</p>
+            
+            <div class="hero-stats">
+                <div class="h-stat">
+                    <div class="h-val"><i class="fas fa-map-marker-alt" style="color:var(--blue);font-size:1.1rem;"></i> {{ profile.location or profile.state or 'India' }}</div>
+                    <div class="h-lbl">{{ t('location_lbl') }}</div>
+                </div>
+                <div class="h-stat">
+                    <div class="h-val"><i class="fas fa-layer-group" style="color:var(--yellow);font-size:1.1rem;"></i> {{ profile.land_size or 0 }} {{ t('acres') }}</div>
+                    <div class="h-lbl">{{ t('total_sown_lbl') }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-avatar d-none d-md-flex">
+            {{ (profile.full_name[0] if profile and profile.full_name else current_user.username[0]).upper() }}
+        </div>
+    </div>
+</div>
+
+<h2 class="section-head reveal">{{ t('farm_overview') }}</h2>
+<div class="widget-grid">
+    <div class="insight-box reveal" style="transition-delay: 50ms;">
+        <i class="fas fa-seedling i-icon"></i>
+        <div class="insight-title">{{ t('active_crops') }}</div>
+        <div class="insight-val">{{ crops|length }}</div>
+        <div class="insight-delta delta-neu"><i class="fas fa-check"></i> {{ t('tracking_healthy') }}</div>
+    </div>
+    <div class="insight-box reveal" style="transition-delay: 100ms;">
+        <i class="fas fa-cloud-rain i-icon"></i>
+        <div class="insight-title">{{ t('soil_moisture_lbl') }}</div>
+        <div class="insight-val" style="color:var(--{% if is_critical %}red{% else %}blue{% endif %})">
+            {% if is_critical %}Critical{% else %}{{ t('optimal_lbl') }}{% endif %}
+        </div>
+        <div class="insight-delta {% if is_critical %}delta-neg{% else %}delta-pos{% endif %}">
+            <i class="fas {% if is_critical %}fa-tint{% else %}fa-tint-slash{% endif %}"></i> {{ irrigation_status }}
+        </div>
+    </div>
+    <div class="insight-box reveal" style="transition-delay: 150ms;">
+        <i class="fas fa-chart-line i-icon"></i>
+        <div class="insight-title">{{ t('market_trend_index') }}</div>
+        <div class="insight-val" style="color:var(--{% if is_positive_trend %}green{% else %}red{% endif %})">{{ market_trend }}%</div>
+        <div class="insight-delta {% if is_positive_trend %}delta-pos{% else %}delta-neg{% endif %}">
+            <i class="fas {% if is_positive_trend %}fa-arrow-up{% else %}fa-arrow-down{% endif %}"></i> {{ t('last_7_days') }}
+        </div>
+    </div>
+
+</div>
+
+<div class="charts-row">
+    <div class="ks-card reveal" style="margin:0; transition-delay: 250ms;">
+        <div class="ks-card-head"><i class="fas fa-chart-area ch-icon"></i> {{ t('yield_intel_model') }}</div>
+        <div class="ks-card-body">
+            <div style="height:280px; position: relative;"><canvas id="yieldChart"></canvas></div>
+        </div>
+    </div>
+    <div class="ks-card reveal" style="margin:0; transition-delay: 300ms;">
+        <div class="ks-card-head"><i class="fas fa-lightbulb ch-icon"></i> {{ t('ai_advisory_watch') }}</div>
+        <div class="ks-card-body" style="display:flex;flex-direction:column;gap:16px;">
+            {% if ai_advisories %}
+                {% for adv in ai_advisories %}
+                    {% set box_color = 'rgba(245,166,35,0.05)' if adv.severity in ['high', 'medium'] else 'rgba(0,229,122,0.05)' %}
+                    {% set border_color = 'rgba(245,166,35,0.2)' if adv.severity in ['high', 'medium'] else 'rgba(0,229,122,0.2)' %}
+                    {% set text_color = 'var(--yellow)' if adv.severity in ['high', 'medium'] else 'var(--green)' %}
+                    {% set icon = 'fa-exclamation-triangle' if adv.severity in ['high', 'medium'] else 'fa-robot' %}
+                <div style="background:{{ box_color }};padding:18px;border-radius:14px;border:1px solid {{ border_color }};">
+                    <div style="font-size:.75rem;color:{{ text_color }};font-weight:800;letter-spacing:1px;margin-bottom:8px;text-transform:uppercase;"><i class="fas {{ icon }}"></i> {{ adv.title }}</div>
+                    <div style="font-size:.9rem;color: var(--text);line-height:1.6;">{{ adv.message }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="background:rgba(0,229,122,0.05);padding:18px;border-radius:14px;border:1px solid rgba(0,229,122,0.2);">
+                    <div style="font-size:.75rem;color:var(--green);font-weight:800;letter-spacing:1px;margin-bottom:8px;"><i class="fas fa-robot"></i> {{ t('ai_recommendation') }}</div>
+                    <div style="font-size:.9rem;color: var(--text);line-height:1.6;">Optimal conditions detected for your current crop cycles. Ensure regular watering.</div>
+                </div>
+            {% endif %}
+            <a href="/farmer/chatbot" class="ks-btn ks-btn-outline ks-btn-full" style="margin-top:auto"><i class="fas fa-comment-dots"></i> {{ t('open_ai_assistant') }}</a>
+        </div>
+    </div>
+</div>
+
+<h2 class="section-head reveal mt-4">{{ t('platform_features') }}</h2>
+<div class="feature-grid">
+    <a href="/farmer/crops" class="feat-card reveal" style="--ac-color:var(--green); transition-delay: 100ms;">
+        <div class="feat-icon" style="color:var(--green);background:rgba(0,229,122,0.1);border-color:rgba(0,229,122,0.2)"><i class="fas fa-leaf"></i></div>
+        <div class="feat-title">{{ t('feature_crop_mgmt') }}</div>
+        <div class="feat-desc">{{ t('feature_crop_mgmt_desc') }}</div>
+        <div class="feat-action">{{ t('manage_crops_btn') }} <i class="fas fa-arrow-right"></i></div>
+    </a>
+    <a href="/farmer/disease-detection" class="feat-card reveal" style="--ac-color:var(--red); transition-delay: 150ms;">
+        <div class="feat-icon" style="color:var(--red);background:rgba(255,75,107,0.1);border-color:rgba(255,75,107,0.2)"><i class="fas fa-microscope"></i></div>
+        <div class="feat-title">{{ t('feature_disease_scan') }}</div>
+        <div class="feat-desc">{{ t('feature_disease_scan_desc') }}</div>
+        <div class="feat-action">{{ t('run_scan_btn') }} <i class="fas fa-arrow-right"></i></div>
+    </a>
+    <a href="/farmer/market-prices" class="feat-card reveal" style="--ac-color:var(--blue); transition-delay: 200ms;">
+        <div class="feat-icon" style="color:var(--blue);background:rgba(0,182,255,0.1);border-color:rgba(0,182,255,0.2)"><i class="fas fa-rupee-sign"></i></div>
+        <div class="feat-title">{{ t('feature_mandi') }}</div>
+        <div class="feat-desc">{{ t('feature_mandi_desc') }}</div>
+        <div class="feat-action">{{ t('analyze_markets_btn') }} <i class="fas fa-arrow-right"></i></div>
+    </a>
+    <a href="/farmer/government-schemes" class="feat-card reveal" style="--ac-color:var(--yellow); transition-delay: 250ms;">
+        <div class="feat-icon" style="color:var(--yellow);background:rgba(245,166,35,0.1);border-color:rgba(245,166,35,0.2)"><i class="fas fa-landmark"></i></div>
+        <div class="feat-title">{{ t('feature_govt') }}</div>
+        <div class="feat-desc">{{ t('feature_govt_desc') }}</div>
+        <div class="feat-action">{{ t('check_eligibility_btn') }} <i class="fas fa-arrow-right"></i></div>
+    </a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function(){
+    const h = new Date().getHours();
+    document.getElementById('greetingTxt').textContent = h < 12 ? '{{ t("good_morning") }}' : h < 17 ? '{{ t("good_afternoon") }}' : '{{ t("good_evening") }}';
+
+    setTimeout(() => {
+        const ctx = document.getElementById('yieldChart');
+        if(!ctx) return;
+        
+        Chart.defaults.color = '#A1B2C9';
+        Chart.defaults.font.family = 'Outfit, Inter, sans-serif';
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ yield_labels | tojson | safe }},
+                datasets: [{
+                    label: '{{ primary_crop if primary_crop else "Crop" }} Yield (qtl/acre)',
+                    data: {{ yield_data | tojson | safe }},
+                    borderColor: '#00E57A',
+                    backgroundColor: 'rgba(0,229,122,0.1)',
+                    borderWidth: 3, tension: 0.4, fill: true,
+                    pointBackgroundColor: '#00E57A', pointBorderColor: '#050810',
+                    pointBorderWidth: 2, pointRadius: 5, pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(16,25,43,0.9)', titleFont: {size: 13},
+                        bodyFont: {size: 14, weight: 'bold'}, padding: 12, cornerRadius: 8,
+                        borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+                        callbacks: {
+                            label: ctx => ` ${ctx.parsed.y} qtl/acre`
+                        }
+                    }
+                },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false }, ticks: { padding: 10, callback: v => v + ' qtl' } },
+                    x: { grid: { display: false, drawBorder: false }, ticks: { padding: 10 } }
+                },
+                interaction: { intersect: false, mode: 'index' }
+            }
+        });
+    }, 200);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,100 @@
+{
+  "Rice": {
+    "yield": "2.5\u20134.0 tons/acre",
+    "fertilizer": "NPK 80-40-40 kg/ha + Zinc 25 kg/ha",
+    "sowing_month": "June\u2013July (Kharif) / Nov\u2013Dec (Rabi)",
+    "water": "High (1200\u20132000 mm)",
+    "duration": "120\u2013150 days"
+  },
+  "Wheat": {
+    "yield": "1.8\u20133.5 tons/acre",
+    "fertilizer": "NPK 120-60-40 kg/ha",
+    "sowing_month": "October\u2013November",
+    "water": "Medium (450\u2013650 mm)",
+    "duration": "100\u2013120 days"
+  },
+  "Maize": {
+    "yield": "2.0\u20134.0 tons/acre",
+    "fertilizer": "NPK 120-60-40 kg/ha + FYM 10 t/ha",
+    "sowing_month": "June\u2013July",
+    "water": "Medium (500\u2013800 mm)",
+    "duration": "90\u2013110 days"
+  },
+  "Cotton": {
+    "yield": "1.2\u20132.5 tons/acre",
+    "fertilizer": "NPK 100-50-50 kg/ha + Boron 1 kg/ha",
+    "sowing_month": "May\u2013June",
+    "water": "Medium (700\u20131200 mm)",
+    "duration": "150\u2013180 days"
+  },
+  "Soybean": {
+    "yield": "1.0\u20132.0 tons/acre",
+    "fertilizer": "NPK 30-60-40 kg/ha + Rhizobium seed treatment",
+    "sowing_month": "June\u2013July",
+    "water": "Medium (450\u2013700 mm)",
+    "duration": "90\u2013100 days"
+  },
+  "Sugarcane": {
+    "yield": "25\u201335 tons/acre",
+    "fertilizer": "NPK 250-115-115 kg/ha",
+    "sowing_month": "October\u2013November (plant) / Feb\u2013March (ratoon)",
+    "water": "High (1500\u20132500 mm)",
+    "duration": "10\u201312 months"
+  },
+  "Groundnut": {
+    "yield": "0.8\u20131.5 tons/acre",
+    "fertilizer": "NPK 20-40-40 kg/ha + Gypsum 200 kg/ha",
+    "sowing_month": "June\u2013July (Kharif) / January\u2013February (Rabi)",
+    "water": "Low\u2013Medium (500\u2013700 mm)",
+    "duration": "100\u2013130 days"
+  },
+  "Chickpea": {
+    "yield": "0.6\u20131.2 tons/acre",
+    "fertilizer": "NPK 20-48-20 kg/ha",
+    "sowing_month": "October\u2013November",
+    "water": "Low (300\u2013400 mm)",
+    "duration": "90\u2013110 days"
+  },
+  "Mustard": {
+    "yield": "0.6\u20131.0 tons/acre",
+    "fertilizer": "NPK 80-40-40 kg/ha + Sulphur 30 kg/ha",
+    "sowing_month": "October\u2013November",
+    "water": "Low (250\u2013400 mm)",
+    "duration": "110\u2013140 days"
+  },
+  "Lentil": {
+    "yield": "0.5\u20130.8 tons/acre",
+    "fertilizer": "NPK 20-40-20 kg/ha + Rhizobium seed treatment",
+    "sowing_month": "October\u2013November",
+    "water": "Low (250\u2013350 mm)",
+    "duration": "90\u2013120 days"
+  },
+  "Potato": {
+    "yield": "8\u201315 tons/acre",
+    "fertilizer": "NPK 150-75-150 kg/ha + FYM 25 t/ha",
+    "sowing_month": "October\u2013November",
+    "water": "Medium (450\u2013600 mm)",
+    "duration": "90\u2013110 days"
+  },
+  "Tomato": {
+    "yield": "10\u201320 tons/acre",
+    "fertilizer": "NPK 120-60-60 kg/ha + Ca + Mg",
+    "sowing_month": "June\u2013July (Kharif) / Oct\u2013Nov (Rabi)",
+    "water": "Medium (400\u2013600 mm)",
+    "duration": "70\u201390 days"
+  },
+  "Barley": {
+    "yield": "1.2\u20132.0 tons/acre",
+    "fertilizer": "NPK 60-30-30 kg/ha",
+    "sowing_month": "October\u2013November",
+    "water": "Low (300\u2013400 mm)",
+    "duration": "90\u2013110 days"
+  },
+  "Watermelon": {
+    "yield": "6\u201312 tons/acre",
+    "fertilizer": "NPK 100-50-60 kg/ha",
+    "sowing_month": "February\u2013March",
+    "water": "Medium (400\u2013600 mm)",
+    "duration": "70\u201390 days"
+  }
+}

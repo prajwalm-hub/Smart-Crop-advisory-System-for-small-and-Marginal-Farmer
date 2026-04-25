@@ -1,0 +1,1604 @@
+{% extends 'base.html' %}
+{% block title %}Disease Intelligence Scanner – KrishiMitra{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<style>
+    /* ── Premium Scanner UI ────────────────────────────────────────── */
+    .scanner-hero {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 32px;
+        background: linear-gradient(135deg, rgba(16, 25, 43, 0.8) 0%, rgba(20, 38, 64, 0.6) 100%);
+        border-radius: 24px;
+        padding: 40px;
+        border: 1px solid var(--border);
+        backdrop-filter: var(--glass-blur);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .scanner-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -100px;
+        right: -100px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255, 75, 107, 0.15) 0%, transparent 70%);
+        filter: blur(50px);
+        pointer-events: none;
+    }
+
+    .sh-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 12px;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .sh-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgba(255, 75, 107, 0.2), rgba(179, 119, 255, 0.2));
+        border: 1px solid rgba(255, 75, 107, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        color: var(--red);
+        box-shadow: 0 8px 24px rgba(255, 75, 107, 0.2);
+    }
+
+    .sh-desc {
+        font-size: 1.05rem;
+        color: var(--text2);
+        margin-bottom: 24px;
+        max-width: 600px;
+        line-height: 1.6;
+    }
+
+    .sh-pills {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .shp-item {
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--border2);
+        color: var(--text);
+        padding: 8px 16px;
+        border-radius: 99px;
+        font-size: .8rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Dashboard Layout */
+    .scanner-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        align-items: stretch;
+        margin-bottom: 40px;
+    }
+
+    @media(max-width: 900px) {
+        .scanner-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Upload Area */
+    .upload-zone {
+        border: 2px dashed rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 40px 24px;
+        text-align: center;
+        cursor: pointer;
+        background: rgba(0, 0, 0, 0.1);
+        transition: all .4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+        border-color: var(--red);
+        background: rgba(255, 75, 107, 0.05);
+    }
+
+    .upload-zone::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+        transform: skewX(-20deg);
+        transition: none;
+    }
+
+    .upload-zone:hover::before {
+        animation: shine 1.5s infinite;
+    }
+
+    @keyframes shine {
+        100% {
+            left: 200%;
+        }
+    }
+
+    .uz-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(255, 75, 107, 0.1);
+        color: var(--red);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 20px;
+        transition: transform .3s;
+    }
+
+    .upload-zone:hover .uz-icon {
+        transform: scale(1.1);
+        box-shadow: 0 0 30px rgba(255, 75, 107, 0.2);
+    }
+
+    .uz-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .uz-sub {
+        font-size: .85rem;
+        color: var(--text3);
+    }
+
+    #imagePreviewWrap {
+        display: none;
+        padding: 10px;
+    }
+
+    #imagePreview {
+        max-width: 100%;
+        max-height: 250px;
+        border-radius: 12px;
+        object-fit: contain;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    #fileName {
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--red);
+        margin-top: 12px;
+        background: rgba(255, 75, 107, 0.1);
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 99px;
+    }
+
+    /* Image Quality Feedback */
+    .img-quality-bar {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        display: none;
+        font-size: .85rem;
+        font-weight: 600;
+        gap: 10px;
+        align-items: center;
+        border: 1px solid;
+    }
+
+    .iq-good {
+        background: rgba(0, 229, 122, 0.08);
+        border-color: rgba(0, 229, 122, 0.25);
+        color: var(--green);
+    }
+
+    .iq-warn {
+        background: rgba(245, 166, 35, 0.08);
+        border-color: rgba(245, 166, 35, 0.25);
+        color: var(--yellow);
+    }
+
+    .iq-bad {
+        background: rgba(255, 75, 107, 0.08);
+        border-color: rgba(255, 75, 107, 0.25);
+        color: var(--red);
+    }
+
+    /* Diagnostic Panel */
+    .diag-panel {
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid var(--border);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .dp-empty {
+        text-align: center;
+    }
+
+    .dp-icon {
+        font-size: 3rem;
+        color: var(--border2);
+        margin-bottom: 16px;
+    }
+
+    .dp-text {
+        color: var(--text3);
+        font-size: .95rem;
+        line-height: 1.6;
+    }
+
+    /* Invalid Image Banner */
+    .invalid-scan {
+        background: rgba(255, 75, 107, 0.1);
+        border: 1px solid rgba(255, 75, 107, 0.3);
+        padding: 24px;
+        border-radius: 16px;
+        text-align: center;
+    }
+
+    .invalid-scan i {
+        font-size: 3rem;
+        color: var(--red);
+        margin-bottom: 16px;
+        text-shadow: 0 0 20px rgba(255, 75, 107, 0.4);
+    }
+
+    .invalid-scan h4 {
+        color: var(--text);
+        font-size: 1.2rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .invalid-scan p {
+        color: var(--text2);
+        font-size: .9rem;
+        margin: 0;
+    }
+
+    /* Analysis Results */
+    .res-card {
+        background: linear-gradient(135deg, rgba(20, 38, 64, 0.4), rgba(4, 10, 21, 0.6));
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .res-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--sev-color, var(--text));
+        border-radius: 4px 0 0 4px;
+    }
+
+    /* Risk Level Banner */
+    .risk-banner {
+        border-radius: 16px;
+        padding: 18px 22px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-weight: 800;
+        font-size: 1.15rem;
+        border: 2px solid;
+        animation: pulseRisk 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseRisk {
+
+        0%,
+        100% {
+            box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+        }
+
+        50% {
+            box-shadow: 0 0 18px var(--rb-color);
+        }
+    }
+
+    .rb-high {
+        background: rgba(255, 75, 107, 0.12);
+        border-color: rgba(255, 75, 107, 0.4);
+        color: var(--red);
+        --rb-color: rgba(255, 75, 107, 0.3);
+    }
+
+    .rb-elevated {
+        background: rgba(245, 166, 35, 0.1);
+        border-color: rgba(245, 166, 35, 0.4);
+        color: var(--yellow);
+        --rb-color: rgba(245, 166, 35, 0.3);
+    }
+
+    .rb-low {
+        background: rgba(0, 229, 122, 0.08);
+        border-color: rgba(0, 229, 122, 0.3);
+        color: var(--green);
+        --rb-color: rgba(0, 229, 122, 0.2);
+    }
+
+    .rb-icon {
+        font-size: 1.6rem;
+        flex-shrink: 0;
+    }
+
+    .rb-text {
+        flex: 1;
+    }
+
+    .rb-title {
+        font-size: 1.05rem;
+        font-weight: 900;
+        margin-bottom: 2px;
+    }
+
+    .rb-action {
+        font-size: .88rem;
+        font-weight: 600;
+        opacity: 0.85;
+    }
+
+    /* Confidence bars (all 3 predictions) */
+    .pred-title {
+        font-size: .7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--text3);
+        margin-bottom: 14px;
+    }
+
+    .pred-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .pred-rank {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        font-size: .78rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface2);
+        color: var(--text2);
+        flex-shrink: 0;
+    }
+
+    .pred-rank.top {
+        background: var(--sev-color);
+        color: #000;
+    }
+
+    .pred-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .pred-name {
+        font-size: .88rem;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 4px;
+    }
+
+    .pred-bar-bg {
+        height: 6px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 99px;
+        overflow: hidden;
+    }
+
+    .pred-bar-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pred-pct {
+        font-size: .82rem;
+        font-weight: 800;
+        min-width: 38px;
+        text-align: right;
+    }
+
+    /* Structured Treatment Table */
+    .tx-structured {
+        background: rgba(0, 229, 122, 0.06);
+        border: 1px solid rgba(0, 229, 122, 0.2);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .tx-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(0, 229, 122, 0.15);
+    }
+
+    .tx-h-lbl {
+        font-size: .8rem;
+        font-weight: 800;
+        color: var(--green);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tx-badge {
+        background: linear-gradient(135deg, var(--green), #00B6FF);
+        color: #000;
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-size: .7rem;
+        font-weight: 800;
+    }
+
+    .tx-row {
+        display: flex;
+        gap: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .tx-row:last-child {
+        border-bottom: none;
+    }
+
+    .tx-key {
+        padding: 12px 16px;
+        font-size: .8rem;
+        font-weight: 800;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        width: 42%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(0, 0, 0, 0.1);
+    }
+
+    .tx-val {
+        padding: 12px 16px;
+        font-size: .92rem;
+        color: var(--text);
+        font-weight: 600;
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+
+    .tx-plain {
+        padding: 16px 20px;
+        font-size: .93rem;
+        color: var(--text);
+        line-height: 1.7;
+    }
+
+    /* Action Timeline */
+    .timeline-wrap {
+        margin-bottom: 20px;
+        max-width: 100%;
+    }
+
+    .tl-title {
+        font-size: .7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--text3);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tl-steps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(220px, 1fr));
+        gap: 14px;
+        overflow-x: auto;
+        padding-bottom: 8px; /* space for scrollbar */
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+    }
+
+    .tl-steps::-webkit-scrollbar { height: 8px; }
+    .tl-steps::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); border-radius: 99px; }
+    .tl-steps::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+    .tl-steps::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
+
+    @media(max-width: 700px) {
+        .tl-steps {
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 12px;
+        }
+    }
+
+    .tl-step {
+        background: rgba(0, 0, 0, 0.15);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px 14px;
+        text-align: center;
+        position: relative;
+        scroll-snap-align: start;
+        min-height: 176px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tl-day {
+        font-size: .75rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 5px 12px;
+        border-radius: 99px;
+        display: inline-block;
+        margin-bottom: 10px;
+    }
+
+    .tl-d-today {
+        background: rgba(255, 75, 107, 0.15);
+        color: var(--red);
+    }
+
+    .tl-d-1 {
+        background: rgba(245, 166, 35, 0.12);
+        color: var(--yellow);
+    }
+
+    .tl-d-14 {
+        background: rgba(0, 182, 255, 0.1);
+        color: var(--blue);
+    }
+
+    .tl-d-30 {
+        background: rgba(0, 229, 122, 0.1);
+        color: var(--green);
+    }
+
+    .tl-icon {
+        font-size: 1.5rem;
+        margin-bottom: 8px;
+    }
+
+    .tl-text {
+        font-size: .9rem;
+        color: var(--text2);
+        line-height: 1.6;
+        font-weight: 500;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    @media(max-width: 700px) {
+        .tl-text {
+            font-size: .95rem;
+        }
+
+        .tl-step {
+            padding: 20px 14px;
+        }
+
+        .tl-day {
+            font-size: .8rem;
+            padding: 6px 14px;
+        }
+    }
+
+    /* Action Buttons Row */
+    .action-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .act-btn {
+        flex: 1;
+        min-width: 130px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-size: .88rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all .25s;
+        font-family: inherit;
+    }
+
+    .act-btn-listen {
+        background: linear-gradient(135deg, rgba(179, 119, 255, 0.2), rgba(0, 182, 255, 0.15));
+        color: var(--purple);
+        border: 1px solid rgba(179, 119, 255, 0.3);
+    }
+
+    .act-btn-listen:hover {
+        background: rgba(179, 119, 255, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .act-btn-listen.active {
+        background: rgba(255, 75, 107, 0.15);
+        color: var(--red);
+        border-color: rgba(255, 75, 107, 0.35);
+        animation: speakPulse .8s ease-in-out infinite alternate;
+    }
+
+    @keyframes speakPulse {
+        from {
+            box-shadow: 0 0 0 rgba(255, 75, 107, 0);
+        }
+
+        to {
+            box-shadow: 0 0 14px rgba(255, 75, 107, 0.35);
+        }
+    }
+
+    .act-btn-whatsapp {
+        background: rgba(37, 211, 102, 0.12);
+        color: #25D366;
+        border: 1px solid rgba(37, 211, 102, 0.3);
+    }
+
+    .act-btn-whatsapp:hover {
+        background: rgba(37, 211, 102, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .act-btn-pdf {
+        background: rgba(255, 75, 107, 0.1);
+        color: var(--red);
+        border: 1px solid rgba(255, 75, 107, 0.25);
+    }
+
+    .act-btn-pdf:hover {
+        background: rgba(255, 75, 107, 0.18);
+        transform: translateY(-2px);
+    }
+
+    .warn-low {
+        background: rgba(245, 166, 35, 0.1);
+        border: 1px solid rgba(245, 166, 35, 0.3);
+        border-radius: 12px;
+        padding: 12px 16px;
+        color: var(--yellow);
+        font-size: .85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    /* Disease Name header */
+    .dis-name-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 18px;
+    }
+
+    .dis-name {
+        font-size: 1.7rem;
+        font-weight: 900;
+        color: var(--text);
+        line-height: 1.2;
+    }
+
+    .dis-trans {
+        font-size: .92rem;
+        color: var(--text3);
+        margin-top: 4px;
+        font-weight: 600;
+    }
+
+    .dis-lbl {
+        font-size: .7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text3);
+        margin-bottom: 6px;
+    }
+</style>
+
+<div class="scanner-hero reveal">
+    <div class="sh-title">
+        <div class="sh-icon"><i class="fas fa-microscope"></i></div>
+        {{ t('dd_hero_title') }}
+    </div>
+    <p class="sh-desc">{{ t('dd_hero_sub') }}</p>
+    <div class="sh-pills">
+        <div class="shp-item"><i class="fas fa-check-circle" style="color:var(--green)"></i> 94% Accuracy Rate</div>
+        <div class="shp-item"><i class="fas fa-leaf" style="color:var(--blue)"></i> 17 System Crops</div>
+        <div class="shp-item"><i class="fas fa-shield-virus" style="color:var(--purple)"></i> Actionable Treatments
+        </div>
+    </div>
+</div>
+
+<div class="scanner-grid">
+    <!-- ── Left: Upload ── -->
+    <div class="ks-card reveal" style="margin:0; transition-delay: 50ms;">
+        <div class="ks-card-head"><i class="fas fa-upload ch-icon"></i> {{ t('upload_leaf') }}</div>
+        <div class="ks-card-body">
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                <div class="ks-form-group">
+                    <label class="ks-label">{{ t('select_your_crop') }} <span style="color:var(--red)">*</span></label>
+                    <select name="crop" id="cropSelect" class="ks-select" required>
+                        <option value="" disabled selected>{{ t('select_crop_first') }}</option>
+                        {% for crop in supported_crops %}
+                        <option value="{{ crop }}" {% if selected_crop==crop %}selected{% endif %}>
+                            {% if lang != 'en' and crop in crop_translations and lang in crop_translations[crop] %}
+                                {{ crop_translations[crop][lang] }}
+                            {% else %}
+                                {{ crop }}
+                            {% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <div id="imagePreviewWrap" {% if uploaded_image_url %}style="display:block"{% endif %}>
+                        <img id="imagePreview" src="{{ uploaded_image_url or '' }}" alt="Preview">
+                        <div id="fileName"></div>
+                    </div>
+                    <div id="dropPlaceholder" {% if uploaded_image_url %}style="display:none"{% endif %}>
+                        <div class="uz-icon"><i class="fas fa-camera"></i></div>
+                        <div class="uz-title">{{ t('drop_here') }} {{ t('or_browse') }}</div>
+                        <div class="uz-sub">{{ t('file_types_info') }}</div>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" name="image" accept="image/*" required style="display:none">
+
+                <!-- Image Quality Feedback -->
+                <div class="img-quality-bar" id="imgQualityBar">
+                    <i class="fas fa-circle-info" style="font-size:1.1rem;flex-shrink:0"></i>
+                    <span id="imgQualityText"></span>
+                </div>
+
+                <button type="submit" class="ks-btn ks-btn-green ks-btn-full" id="scanBtn"
+                    style="background:linear-gradient(135deg,var(--red),var(--purple));border-color:rgba(255,75,107,0.3);box-shadow:0 6px 20px rgba(255,75,107,0.2);margin-top:16px;">
+                    <i class="fas fa-camera"></i> {{ t('scan_disease') }}
+                </button>
+            </form>
+
+            <!-- Tips -->
+            <div style="margin-top:24px">
+                <div
+                    style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:12px">
+                    <i class="fas fa-lightbulb" style="color:var(--yellow)"></i> Tips for Best Results
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    <div style="font-size:.83rem;color:var(--text2);display:flex;gap:8px;align-items:flex-start"><i
+                            class="fas fa-circle"
+                            style="color:var(--green);font-size:.4rem;margin-top:6px;flex-shrink:0"></i>{{ t('tip1') }}
+                    </div>
+                    <div style="font-size:.83rem;color:var(--text2);display:flex;gap:8px;align-items:flex-start"><i
+                            class="fas fa-circle"
+                            style="color:var(--green);font-size:.4rem;margin-top:6px;flex-shrink:0"></i>{{ t('tip2') }}
+                    </div>
+                    <div style="font-size:.83rem;color:var(--text2);display:flex;gap:8px;align-items:flex-start"><i
+                            class="fas fa-circle"
+                            style="color:var(--green);font-size:.4rem;margin-top:6px;flex-shrink:0"></i>{{ t('tip3') }}
+                    </div>
+                    <div style="font-size:.83rem;color:var(--text2);display:flex;gap:8px;align-items:flex-start"><i
+                            class="fas fa-circle"
+                            style="color:var(--green);font-size:.4rem;margin-top:6px;flex-shrink:0"></i>{{ t('tip4') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Right: Results ── -->
+    <div class="ks-card reveal" style="margin:0; transition-delay: 100ms; display:flex; flex-direction:column;">
+        <div class="ks-card-head"><i class="fas fa-clipboard-list ch-icon"></i> {{ t('detection_result') }}</div>
+        <div class="ks-card-body" style="flex:1;">
+
+            {% if invalid_image %}
+            <div class="invalid-scan fade-in">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h4>Anomaly Detected</h4>
+                <p>{{ invalid_image }} Please ensure the biological feed is a clear, unobstructed leaf of the selected
+                    species.</p>
+            </div>
+
+            {% elif result %}
+            {% set conf_pct = result.confidence|round(1) %}
+
+            {# ── Language-aware labels ── #}
+            {% if lang == 'hi' %}
+            {% set lbl_high_title = '🚨 उच्च खतरा — आज ही कदम उठाएं!' %}
+            {% set lbl_high_action = 'तत्काल उपचार जरूरी है। हर घंटे की देरी फसल को और नुकसान पहुंचाती है।' %}
+            {% set lbl_elev_title = '⚠️ खतरा — 2-3 दिनों में कदम उठाएं!' %}
+            {% set lbl_elev_action = 'बीमारी धीरे फैल रही है। आज इलाज शुरू करें।' %}
+            {% set lbl_low_title = '✅ कम खतरा — 1 सप्ताह निगरानी करें' %}
+            {% set lbl_low_action = 'प्रारंभिक चरण। 7 दिन देखें, फिर उपचार करें।' %}
+            {% set lbl_healthy_title= '🌿 फसल स्वस्थ है!' %}
+            {% set lbl_healthy_act = 'कोई रोग नहीं पाया गया। अच्छी खेती जारी रखें।' %}
+            {% set lbl_high_sl = 'उच्च खतरा' %}{% set lbl_elev_sl = 'मध्यम खतरा' %}{% set lbl_low_sl = 'कम खतरा' %}{%
+            set lbl_healthy_sl = 'स्वस्थ' %}
+            {% set lbl_preds = 'सभी अनुमान (शीर्ष 3)' %}
+            {% set lbl_timeline = 'कार्य समयरेखा' %}
+            {% set lbl_today = '🔴 आज' %}{% set lbl_d1 = '🟡 दिन 1–3' %}{% set lbl_d14 = '🔵 दिन 14' %}{% set lbl_d30 =
+            '🟢 दिन 30' %}
+            {% set tl_high_today = 'तुरंत फफूंदनाशक/कीटनाशक लगाएं · संक्रमित पौधों को अलग करें' %}
+            {% set tl_high_d1 = 'पड़ोसी पौधों की जांच · दूसरी खुराक दें यदि जरूरी हो' %}
+            {% set tl_high_d14 = 'उपचारित क्षेत्रों की जांच करें · सुधार नोट करें' %}
+            {% set tl_high_d30 = 'पूर्ण ठीक होने की पुष्टि · बाकी मौसम के लिए निवारक स्प्रे' %}
+            {% set tl_elev_today= 'सभी पौधों की जांच · दवाई खरीदें कृषि दुकान से' %}
+            {% set tl_elev_d1 = 'पहला उपचार लगाएं · प्रभावित क्षेत्र चिह्नित करें' %}
+            {% set tl_elev_d14 = 'हल्के लक्षण शेष हों तो दूसरा उपचार · मिट्टी की नमी जांचें' %}
+            {% set tl_elev_d30 = 'अंतिम निरीक्षण · फसल पूरी तरह ठीक होने की उम्मीद' %}
+            {% set tl_low_today = 'ध्यान से देखें · 3–5 दिनों में दूसरी फोटो लें' %}
+            {% set tl_low_d1 = 'जांचें कि लक्षण अन्य पत्तियों में फैले या नहीं' %}
+            {% set tl_low_d14 = 'अगर बिगड़े: कृषि दुकान से सुझाया उपचार करें' %}
+            {% set tl_low_d30 = 'निगरानी अवधि पूरी — फसल ठीक होनी चाहिए' %}
+
+            {% elif lang == 'kn' %}
+            {% set lbl_high_title = '🚨 ಹೆಚ್ಚಿನ ಅಪಾಯ — ಇಂದೇ ಕ್ರಮ ತೆಗೆದುಕೊಳ್ಳಿ!' %}
+            {% set lbl_high_action = 'ತಕ್ಷಣ ಚಿಕಿತ್ಸೆ ಬೇಕು. ತಡ ಮಾಡಿದಷ್ಟೂ ಬೆಳೆ ನಷ್ಟ ಹೆಚ್ಚುತ್ತದೆ.' %}
+            {% set lbl_elev_title = '⚠️ ಅಪಾಯ — 2-3 ದಿನಗಳಲ್ಲಿ ಕ್ರಮ ತೆಗೆದುಕೊಳ್ಳಿ!' %}
+            {% set lbl_elev_action = 'ರೋಗ ನಿಧಾನವಾಗಿ ಹರಡುತ್ತಿದೆ. ಇಂದೇ ಚಿಕಿತ್ಸೆ ಪ್ರಾರಂಭಿಸಿ.' %}
+            {% set lbl_low_title = '✅ ಕಡಿಮೆ ಅಪಾಯ — 1 ವಾರ ಗಮನಿಸಿ' %}
+            {% set lbl_low_action = 'ಆರಂಭಿಕ ಹಂತ. 7 ದಿನ ಗಮನಿಸಿ, ನಂತರ ಚಿಕಿತ್ಸೆ ಮಾಡಿ.' %}
+            {% set lbl_healthy_title= '🌿 ಬೆಳೆ ಆರೋಗ್ಯಕರವಾಗಿದೆ!' %}
+            {% set lbl_healthy_act = 'ಯಾವ ರೋಗವೂ ಕಂಡುಬಂದಿಲ್ಲ. ಉತ್ತಮ ಕೃಷಿ ಮುಂದುವರಿಸಿ.' %}
+            {% set lbl_high_sl = 'ಹೆಚ್ಚಿನ ಅಪಾಯ' %}{% set lbl_elev_sl = 'ಮಧ್ಯಮ ಅಪಾಯ' %}{% set lbl_low_sl = 'ಕಡಿಮೆ ಅಪಾಯ'
+            %}{% set lbl_healthy_sl = 'ಆರೋಗ್ಯಕರ' %}
+            {% set lbl_preds = 'ಎಲ್ಲಾ ಭವಿಷ್ಯವಾಣಿಗಳು (ಮೊದಲ 3)' %}
+            {% set lbl_timeline = 'ಕ್ರಿಯಾ ಸಮಯಪಟ್ಟಿ' %}
+            {% set lbl_today = '🔴 ಇಂದು' %}{% set lbl_d1 = '🟡 ದಿನ 1–3' %}{% set lbl_d14 = '🔵 ದಿನ 14' %}{% set lbl_d30
+            = '🟢 ದಿನ 30' %}
+            {% set tl_high_today = 'ತಕ್ಷಣ ಅಣಬೆನಾಶಕ/ಕೀಟನಾಶಕ ಸಿಂಪಡಿಸಿ · ಸೋಂಕಿತ ಗಿಡಗಳನ್ನು ಪ್ರತ್ಯೇಕಿಸಿ' %}
+            {% set tl_high_d1 = 'ಪಕ್ಕದ ಗಿಡಗಳ ಪರಿಶೀಲನೆ · ಅಗತ್ಯವಿದ್ದರೆ 2ನೇ ಬಾರಿ ಸಿಂಪಡಿಸಿ' %}
+            {% set tl_high_d14 = 'ಚಿಕಿತ್ಸಿತ ಪ್ರದೇಶ ಪರಿಶೀಲಿಸಿ · ಚೇತರಿಕೆ ದಾಖಲಿಸಿ' %}
+            {% set tl_high_d30 = 'ಪೂರ್ಣ ಚೇತರಿಕೆ ಖಚಿತಪಡಿಸಿ · ತಡೆಗಟ್ಟುವ ಸಿಂಪಡಿಕೆ' %}
+            {% set tl_elev_today= 'ಎಲ್ಲ ಗಿಡ ಪರಿಶೀಲಿಸಿ · ಕೃಷಿ ಅಂಗಡಿಯಿಂದ ಔಷಧ ಖರೀದಿಸಿ' %}
+            {% set tl_elev_d1 = '1ನೇ ಚಿಕಿತ್ಸೆ ಮಾಡಿ · ಸೋಂಕಿತ ಪ್ರದೇಶ ಗುರುತಿಸಿ' %}
+            {% set tl_elev_d14 = 'ತಿಳಿ ರೋಗ ಇದ್ದರೆ 2ನೇ ಚಿಕಿತ್ಸೆ · ಮಣ್ಣಿನ ತೇವಾಂಶ ಪರಿಶೀಲಿಸಿ' %}
+            {% set tl_elev_d30 = 'ಅಂತಿಮ ತಪಾಸಣೆ · ಬೆಳೆ ಚೇತರಿಕೆ ನಿರೀಕ್ಷಿಸಬಹುದು' %}
+            {% set tl_low_today = 'ಗಮನವಾಗಿ ನೋಡಿ · 3–5 ದಿನಗಳಲ್ಲಿ ಮತ್ತೆ ಫೋಟೋ ತೆಗೆಯಿರಿ' %}
+            {% set tl_low_d1 = 'ರೋಗ ಇತರ ಎಲೆಗಳಿಗೆ ಹರಡಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ' %}
+            {% set tl_low_d14 = 'ಹದಗೆಟ್ಟರೆ: ಕೃಷಿ ಅಂಗಡಿಯಿಂದ ಚಿಕಿತ್ಸೆ ಪಡೆಯಿರಿ' %}
+            {% set tl_low_d30 = 'ನಿಗಾ ಅವಧಿ ಮುಗಿದಿದೆ — ಬೆಳೆ ಸರಿಯಾಗಿರಬೇಕು' %}
+
+            {% elif lang == 'ta' %}
+            {% set lbl_high_title = '🚨 அதிக ஆபத்து — இன்றே நடவடிக்கை எடுங்கள்!' %}
+            {% set lbl_high_action = 'உடனடி சிகிச்சை தேவை. ஒவ்வொரு மணி நேரமும் பயிர் நட்டம் அதிகரிக்கும்.' %}
+            {% set lbl_elev_title = '⚠️ ஆபத்து — 2-3 நாட்களில் நடவடிக்கை எடுங்கள்!' %}
+            {% set lbl_elev_action = 'நோய் மெதுவாக பரவுகிறது. இன்றே சிகிச்சை தொடங்குங்கள்.' %}
+            {% set lbl_low_title = '✅ குறைந்த ஆபத்து — 1 வாரம் கண்காணிக்கவும்' %}
+            {% set lbl_low_action = 'ஆரம்ப நிலை. 7 நாட்கள் பார்த்த பின் சிகிச்சை செய்யுங்கள்.' %}
+            {% set lbl_healthy_title= '🌿 பயிர் ஆரோக்கியமாக உள்ளது!' %}
+            {% set lbl_healthy_act = 'நோய் ஏதும் இல்லை. நல்ல விவசாயம் தொடரவும்.' %}
+            {% set lbl_high_sl = 'அதிக ஆபத்து' %}{% set lbl_elev_sl = 'மிதமான ஆபத்து' %}{% set lbl_low_sl = 'குறைந்த
+            ஆபத்து' %}{% set lbl_healthy_sl = 'ஆரோக்கியம்' %}
+            {% set lbl_preds = 'அனைத்து கணிப்புகள் (முதல் 3)' %}
+            {% set lbl_timeline = 'செயல் காலவரிசை' %}
+            {% set lbl_today = '🔴 இன்று' %}{% set lbl_d1 = '🟡 நாள் 1–3' %}{% set lbl_d14 = '🔵 நாள் 14' %}{% set
+            lbl_d30 = '🟢 நாள் 30' %}
+            {% set tl_high_today = 'உடனே பூஞ்சை/பூச்சி மருந்து தெளிக்கவும் · நோயுற்ற செடிகளை தனிமைப்படுத்தவும்' %}
+            {% set tl_high_d1 = 'அருகில் உள்ள செடிகளை பரிசோதிக்கவும் · தேவையென்றால் 2ஆம் முறை தெளிக்கவும்' %}
+            {% set tl_high_d14 = 'சிகிச்சை பெற்ற பகுதிகளை சரிபார்க்கவும் · முன்னேற்றம் பதிவு செய்யவும்' %}
+            {% set tl_high_d30 = 'முழு குணமடைதல் உறுதி செய்யவும் · தடுப்பு தெளிப்பு' %}
+            {% set tl_elev_today= 'அனைத்து செடிகளையும் சரிபார்க்கவும் · அங்காடியில் மருந்து வாங்கவும்' %}
+            {% set tl_elev_d1 = 'முதல் சிகிச்சை கொடுக்கவும் · பாதிக்கப்பட்ட பகுதி குறிக்கவும்' %}
+            {% set tl_elev_d14 = 'மிதமான அறிகுறி இருந்தால் 2ஆம் சிகிச்சை · மண் ஈரப்பதம் பரிசோதிக்கவும்' %}
+            {% set tl_elev_d30 = 'இறுதி பரிசோதனை · பயிர் முழுமையாக குணமடையும்' %}
+            {% set tl_low_today = 'கவனமாக கண்காணிக்கவும் · 3–5 நாட்களில் மீண்டும் புகைப்படம் எடுக்கவும்' %}
+            {% set tl_low_d1 = 'அறிகுறிகள் மற்ற இலைகளுக்கு பரவியுள்ளதா என சரிபார்க்கவும்' %}
+            {% set tl_low_d14 = 'மோசமானால்: அங்காடி மருந்து பயன்படுத்தவும்' %}
+            {% set tl_low_d30 = 'கண்காணிப்பு முடிந்தது — பயிர் சரியாக இருக்க வேண்டும்' %}
+
+            {% elif lang == 'te' %}
+            {% set lbl_high_title = '🚨 అధిక ప్రమాదం — ఈరోజే చర్య తీసుకోండి!' %}
+            {% set lbl_high_action = 'వెంటనే చికిత్స అవసరం. ఆలస్యం చేసిన కొద్దీ పంట నష్టం పెరుగుతుంది.' %}
+            {% set lbl_elev_title = '⚠️ ప్రమాదం — 2-3 రోజుల్లో చర్య తీసుకోండి!' %}
+            {% set lbl_elev_action = 'వ్యాధి నెమ్మదిగా వ్యాపిస్తోంది. ఈరోజే చికిత్స ప్రారంభించండి.' %}
+            {% set lbl_low_title = '✅ తక్కువ ప్రమాదం — 1 వారం పర్యవేక్షించండి' %}
+            {% set lbl_low_action = 'ప్రారంభ దశ. 7 రోజులు గమనించి, తర్వాత చికిత్స చేయండి.' %}
+            {% set lbl_healthy_title= '🌿 పంట ఆరోగ్యంగా ఉంది!' %}
+            {% set lbl_healthy_act = 'ఏ వ్యాధీ గుర్తించలేదు. మంచి వ్యవసాయం కొనసాగించండి.' %}
+            {% set lbl_high_sl = 'అధిక ప్రమాదం' %}{% set lbl_elev_sl = 'మధ్యస్థ ప్రమాదం' %}{% set lbl_low_sl = 'తక్కువ
+            ప్రమాదం' %}{% set lbl_healthy_sl = 'ఆరోగ్యం' %}
+            {% set lbl_preds = 'అన్ని అంచనాలు (మొదటి 3)' %}
+            {% set lbl_timeline = 'చర్య కాలక్రమం' %}
+            {% set lbl_today = '🔴 నేడు' %}{% set lbl_d1 = '🟡 రోజు 1–3' %}{% set lbl_d14 = '🔵 రోజు 14' %}{% set
+            lbl_d30 = '🟢 రోజు 30' %}
+            {% set tl_high_today = 'వెంటనే శిలీంధ్రనాశని/పురుగుమందు పిచికారీ చేయండి · సోకిన మొక్కలను వేరు చేయండి' %}
+            {% set tl_high_d1 = 'పక్కన ఉన్న మొక్కలు తనిఖీ చేయండి · అవసరమైతే 2వ పిచికారీ' %}
+            {% set tl_high_d14 = 'చికిత్స పొందిన ప్రాంతాలు తనిఖీ · కోలుకోవడం నమోదు చేయండి' %}
+            {% set tl_high_d30 = 'పూర్తి కోలుకోవడం నిర్ధారించండి · నివారణ పిచికారీ' %}
+            {% set tl_elev_today= 'అన్ని మొక్కలు తనిఖీ చేయండి · వ్యవసాయ దుకాణం నుండి మందు కొనండి' %}
+            {% set tl_elev_d1 = 'మొదటి చికిత్స అందించండి · సోకిన ప్రాంతాలు గుర్తించండి' %}
+            {% set tl_elev_d14 = 'తేలికపాటి లక్షణాలుంటే 2వ చికిత్స · నేల తేమ తనిఖీ' %}
+            {% set tl_elev_d30 = 'అంతిమ తనిఖీ · పంట పూర్తిగా కోలుకుంటుంది' %}
+            {% set tl_low_today = 'జాగ్రత్తగా గమనించండి · 3–5 రోజుల్లో మళ్ళీ ఫోటో తీయండి' %}
+            {% set tl_low_d1 = 'లక్షణాలు ఇతర ఆకులకు వ్యాపించాయా అని తనిఖీ' %}
+            {% set tl_low_d14 = 'తీవ్రమైతే: వ్యవసాయ దుకాణం చికిత్స ఉపయోగించండి' %}
+            {% set tl_low_d30 = 'పర్యవేక్షణ పూర్తయింది — పంట సరిగ్గా ఉండాలి' %}
+
+            {% else %}{# en default #}
+            {% set lbl_high_title = '🚨 HIGH RISK — Act TODAY!' %}
+            {% set lbl_high_action = 'Immediate treatment required. Every hour of delay worsens crop loss.' %}
+            {% set lbl_elev_title = '⚠️ ELEVATED RISK — Act within 2–3 days!' %}
+            {% set lbl_elev_action = 'Disease spreading slowly. Start treatment today to protect your harvest.' %}
+            {% set lbl_low_title = '✅ LOW RISK — Monitor for 1 week' %}
+            {% set lbl_low_action = 'Early-stage or mild. Watch for 7 days before applying any treatment.' %}
+            {% set lbl_healthy_title= '🌿 CROP IS HEALTHY!' %}
+            {% set lbl_healthy_act = 'No disease detected. Continue good farming practices.' %}
+            {% set lbl_high_sl = 'High Risk' %}{% set lbl_elev_sl = 'Elevated Risk' %}{% set lbl_low_sl = 'Low Risk'
+            %}{% set lbl_healthy_sl = 'Healthy' %}
+            {% set lbl_preds = 'All Predictions (Top 3)' %}
+            {% set lbl_timeline = 'Action Timeline' %}
+            {% set lbl_today = '🔴 Today' %}{% set lbl_d1 = '🟡 Day 1–3' %}{% set lbl_d14 = '🔵 Day 14' %}{% set lbl_d30
+            = '🟢 Day 30' %}
+            {% set tl_high_today = 'Apply fungicide/pesticide immediately · Isolate infected plants NOW' %}
+            {% set tl_high_d1 = 'Check neighbouring plants · Apply 2nd round if needed' %}
+            {% set tl_high_d14 = 'Inspect treated areas · Document recovery progress' %}
+            {% set tl_high_d30 = 'Confirm full recovery · Preventive spray for remaining season' %}
+            {% set tl_elev_today= 'Inspect all plants · Purchase recommended medicine from agri shop' %}
+            {% set tl_elev_d1 = 'Apply first treatment · Mark affected zones in field' %}
+            {% set tl_elev_d14 = '2nd treatment if mild symptoms remain · Check soil moisture' %}
+            {% set tl_elev_d30 = 'Final inspection · Crop fully expected to recover' %}
+            {% set tl_low_today = 'Observe closely · Take another photo in 3–5 days' %}
+            {% set tl_low_d1 = 'Check if symptoms spread to other leaves' %}
+            {% set tl_low_d14 = 'If worsened: apply recommended treatment from agri shop' %}
+            {% set tl_low_d30 = 'Full monitoring period complete — crop should be clear' %}
+            {% endif %}
+
+            {# ── Pick correct set based on confidence ── #}
+            {% if conf_pct > 80 %}
+            {% set sc='var(--red)' %}{% set sl=lbl_high_sl %}{% set rb_class='rb-high' %}
+            {% set risk_title=lbl_high_title %}{% set risk_action=lbl_high_action %}
+            {% set tl_today=tl_high_today %}{% set tl_d1=tl_high_d1 %}{% set tl_d14=tl_high_d14 %}{% set
+            tl_d30=tl_high_d30 %}
+            {% elif conf_pct > 50 %}
+            {% set sc='var(--yellow)' %}{% set sl=lbl_elev_sl %}{% set rb_class='rb-elevated' %}
+            {% set risk_title=lbl_elev_title %}{% set risk_action=lbl_elev_action %}
+            {% set tl_today=tl_elev_today %}{% set tl_d1=tl_elev_d1 %}{% set tl_d14=tl_elev_d14 %}{% set
+            tl_d30=tl_elev_d30 %}
+            {% else %}
+            {% set sc='var(--green)' %}{% set sl=lbl_low_sl %}{% set rb_class='rb-low' %}
+            {% set risk_title=lbl_low_title %}{% set risk_action=lbl_low_action %}
+            {% set tl_today=tl_low_today %}{% set tl_d1=tl_low_d1 %}{% set tl_d14=tl_low_d14 %}{% set tl_d30=tl_low_d30
+            %}
+            {% endif %}
+
+            {% if result.disease == 'Healthy' %}
+            {% set sc='var(--green)' %}{% set sl=lbl_healthy_sl %}{% set rb_class='rb-low' %}
+            {% set risk_title=lbl_healthy_title %}{% set risk_action=lbl_healthy_act %}
+            {% endif %}
+
+            {% set ai_table = result.structured_table if result.treatment_source == 'ai' and result.structured_table else {} %}
+            {% set ai_tl = result.timeline if result.treatment_source == 'ai' and result.timeline else {} %}
+            {% set lbl_today = ai_tl.get('label_today', lbl_today) %}
+            {% set lbl_d1 = ai_tl.get('label_day_1_3', lbl_d1) %}
+            {% set lbl_d14 = ai_tl.get('label_day_4_14', lbl_d14) %}
+            {% set lbl_d30 = ai_tl.get('label_day_30', lbl_d30) %}
+            {% set tl_today = ai_tl.get('today_action', tl_today) %}
+            {% set tl_d1 = ai_tl.get('day_1_3_action', tl_d1) %}
+            {% set tl_d14 = ai_tl.get('day_4_14_action', tl_d14) %}
+            {% set tl_d30 = ai_tl.get('day_30_action', tl_d30) %}
+
+            <div id="reportExport">
+            <div class="risk-banner {{ rb_class }} fade-in">
+                <span class="rb-icon">{% if conf_pct > 80 %}🚨{% elif conf_pct > 50 %}⚠️{% elif result.disease ==
+                    'Healthy' %}🌿{% else %}✅{% endif %}</span>
+                <div class="rb-text">
+                    <div class="rb-title">{{ risk_title }}</div>
+                    <div class="rb-action">{{ risk_action }}</div>
+                </div>
+            </div>
+
+            <!-- Disease Name + Listen / Share / PDF row -->
+            <div class="res-card fade-in" style="--sev-color: {{ sc }};">
+                <div class="dis-lbl">{{ t('detected_disease') }}</div>
+                <div class="dis-name-row">
+                    <div>
+                        <div class="dis-name" id="diseaseName">{{ result.disease }}</div>
+                        {% if result.disease_translated and result.disease_translated != result.disease %}
+                        <div class="dis-trans">{{ result.disease_translated }}</div>
+                        {% endif %}
+                    </div>
+                    <span class="ks-badge"
+                        style="background:transparent;border-color:{{ sc }};color:{{ sc }};white-space:nowrap;font-size:.7rem">
+                        <i class="fas fa-bullseye"></i> {{ sl }}
+                    </span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-row">
+                    <button class="act-btn act-btn-listen" id="listenBtn" onclick="toggleSpeak()">
+                        <i class="fas fa-volume-up" id="listenIcon"></i> <span id="listenLabel">🔊 Listen</span>
+                    </button>
+                    <button class="act-btn act-btn-whatsapp" onclick="shareWhatsApp()">
+                        <i class="fab fa-whatsapp"></i> Share
+                    </button>
+                    <button class="act-btn act-btn-pdf" onclick="downloadPDF()">
+                        <i class="fas fa-file-pdf"></i> PDF Report
+                    </button>
+                </div>
+
+                <!-- Top-3 Confidence Bars — always show all predictions -->
+                {% if top3 %}
+                <div style="margin-bottom: 8px;">
+                    <div class="pred-title"><i class="fas fa-chart-bar"></i> {{ lbl_preds }}</div>
+                    {% for pred in top3 %}
+                    {% set pct = pred.confidence|round(1) %}
+                    {% if loop.first %}{% set bar_col=sc %}{% elif pct > 50 %}{% set bar_col='var(--yellow)' %}{% else
+                    %}{% set bar_col='var(--text3)' %}{% endif %}
+                    <div class="pred-item">
+                        <div class="pred-rank {% if loop.first %}top{% endif %}"
+                            style="{% if loop.first %}background:{{ sc }};color:#000{% endif %}">
+                            #{{ loop.index }}
+                        </div>
+                        <div class="pred-info">
+                            <div class="pred-name" title="{{ pred.disease }}">{{ pred.disease }}</div>
+                            <div class="pred-bar-bg">
+                                <div class="pred-bar-fill"
+                                    style="width:{{ pct }}%;background:{{ bar_col }};box-shadow:0 0 6px {{ bar_col }}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pred-pct" style="color:{{ bar_col }}">{{ pct }}%</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if conf_pct < 55 %}
+        {% if lang == 'hi' %}
+        {% set low_conf_msg='कम विश्वास। दोबारा फोटो लें।' %}
+        {% elif lang == 'kn' %}
+        {% set low_conf_msg='ವಿಶ್ವಾಸ ಕಡಿಮೆಯಿದೆ. ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಮತ್ತೆ ಫೋಟೋ ತೆಗೆಯಿರಿ.' %}
+        {% elif lang == 'ta' %}
+        {% set low_conf_msg='நம்பகத்தன்மை குறைவு. மீண்டும் படம் எடுங்கள்.' %}
+        {% elif lang == 'te' %}
+        {% set low_conf_msg='నమ్మకం తక్కువ. మళ్ళీ ఫోటో తీయండి.' %}
+        {% else %}
+        {% set low_conf_msg='Low confidence detected. Try retaking the photo in better lighting, closer to the affected leaf area.' %}
+        {% endif %}
+        <div class="warn-low fade-in">
+            <i class="fas fa-exclamation-circle" style="font-size:1.2rem;flex-shrink:0"></i>
+            {{ low_conf_msg }}
+        </div>
+        {% endif %}
+
+        <!-- Structured Treatment -->
+        <div class="tx-structured fade-in" id="treatmentSection">
+            <div class="tx-header">
+                <div class="tx-h-lbl"><i class="fas fa-prescription-bottle-alt" style="font-size:1.2rem"></i> {{
+                    t('rec_treatment') }}</div>
+                {% if result.treatment_source == 'ai' %}
+                <div class="tx-badge"><i class="fas fa-brain"></i> {{ t('ai_generated') }}</div>
+                {% else %}
+                <div class="tx-badge"
+                    style="background:var(--surface2);color:var(--text);box-shadow:none;border:1px solid var(--border)">
+                    <i class="fas fa-database"></i> {{ t('expert_db') }}</div>
+                {% endif %}
+            </div>
+
+            {% if result.disease == 'Healthy' %}
+            <div class="tx-plain">✅ Your crop appears healthy! Continue regular monitoring, maintain good irrigation,
+                and apply balanced fertiliser as usual.</div>
+            {% else %}
+            <!-- Structured treatment rows — medicine extracted by JS from treatment text -->
+            <!-- Medicine names will include Kannada/regional transliterations from AI -->
+            {% if lang == 'hi' %}
+            {% set lbl_med='दवाई/रसायन' %}{% set lbl_dose='खुराक/कितना' %}{% set lbl_when='कब डालें' %}{% set lbl_times='कितनी बार' %}{% set lbl_cost='अनुमानित लागत (₹)' %}{% set lbl_where='कहाँ से खरीदें' %}
+            {% elif lang == 'kn' %}
+            {% set lbl_med='ಔಷಧಿ/ರಾಸಾಯನಿಕ' %}{% set lbl_dose='ಪ್ರಮಾಣ/ಎಷ್ಟು' %}{% set lbl_when='ಯಾವಾಗ ಹಾಕಬೇಕು' %}{% set lbl_times='ಎಷ್ಟು ಬಾರಿ' %}{% set lbl_cost='ಅಂದಾಜು ವೆಚ್ಚ (₹)' %}{% set lbl_where='ಎಲ್ಲಿ ಕೊಳ್ಳಬೇಕು' %}
+            {% elif lang == 'ta' %}
+            {% set lbl_med='மருந்து/இரசாயனம்' %}{% set lbl_dose='அளவு/எவ்வளவு' %}{% set lbl_when='எப்போது போட வேண்டும்' %}{% set lbl_times='எத்தனை முறை' %}{% set lbl_cost='தோராயமான செலவு (₹)' %}{% set lbl_where='எங்கே வாங்கலாம்' %}
+            {% elif lang == 'te' %}
+            {% set lbl_med='మందు/రసాయనం' %}{% set lbl_dose='మోతాదు/ఎంత' %}{% set lbl_when='ఎప్పుడు వేయాలి' %}{% set lbl_times='ఎన్ని సార్లు' %}{% set lbl_cost='అంచనా ఖర్చు (₹)' %}{% set lbl_where='ఎక్కడ కొనాలి' %}
+            {% else %}
+            {% set lbl_med='Medicine / Chemical' %}{% set lbl_dose='Dose / How much' %}{% set lbl_when='When to apply' %}{% set lbl_times='How many times' %}{% set lbl_cost='Approx. Cost (₹)' %}{% set lbl_where='Where to buy' %}
+            {% endif %}
+            
+            {% if lang == 'hi' %}
+            {% set lbl_when_val='सुबह या शाम' %}{% set lbl_times_val='2–3 बार, 7 दिन के अंतर पर' %}{% set lbl_cost_val='₹150 – ₹500 प्रति बार' %}{% set lbl_where_val='स्थानीय कृषि दुकान / कृषि केंद्र' %}{% set lbl_maps='📍 Google Maps पर पास की कृषि दुकानें खोजें' %}
+            {% elif lang == 'kn' %}
+            {% set lbl_when_val='ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ' %}{% set lbl_times_val='2–3 ಬಾರಿ, 7 ದಿನಗಳ ಅಂತರದಲ್ಲಿ' %}{% set lbl_cost_val='₹150 – ₹500 ಪ್ರತಿ ಬಾರಿ' %}{% set lbl_where_val='ಸ್ಥಳೀಯ ಕೃಷಿ ಅಂಗಡಿ / ಕೃಷಿ ಕೇಂದ್ರ' %}{% set lbl_maps='📍 Google Maps ನಲ್ಲಿ ಹತ್ತಿರದ ಕೃಷಿ ಅಂಗಡಿಗಳನ್ನು ಹುಡುಕಿ' %}
+            {% elif lang == 'ta' %}
+            {% set lbl_when_val='காலை அல்லது மாலை' %}{% set lbl_times_val='2–3 முறை, 7 நாட்கள் இடைவெளி' %}{% set lbl_cost_val='₹150 – ₹500 ஒரு முறைக்கு' %}{% set lbl_where_val='உள்ளூர் விவசாய கடை / கிருஷி கேந்திரம்' %}{% set lbl_maps='📍 Google Maps இல் அருகிலுள்ள விவசாய கடைகளைக் கண்டறியவும்' %}
+            {% elif lang == 'te' %}
+            {% set lbl_when_val='ఉదయం లేదా సాయంత్రం' %}{% set lbl_times_val='2–3 సార్లు, 7 రోజుల విరామంతో' %}{% set lbl_cost_val='₹150 – ₹500 ప్రతి సారి' %}{% set lbl_where_val='స్థానిక వ్యవసాయ దుకాణం / కృషి కేంద్రం' %}{% set lbl_maps='📍 Google Maps లో సమీప వ్యవసాయ దుకాణాలను కనుగొనండి' %}
+            {% else %}
+            {% set lbl_when_val='Early morning or evening' %}{% set lbl_times_val='2–3 times, 7 days apart' %}{% set lbl_cost_val='₹150 – ₹500 per application' %}{% set lbl_where_val='Local agri shop / Krishi Kendram' %}{% set lbl_maps='📍 Find Nearby Agri Shops on Google Maps' %}
+            {% endif %}
+            <div class="tx-row">
+                <div class="tx-key"><i class="fas fa-pills" style="color:var(--blue)"></i>{{ lbl_med }}</div>
+                <div class="tx-val" id="structMedicine">{{ ai_table.get('medicine', '') }}</div>
+            </div>
+            <div class="tx-row">
+                <div class="tx-key"><i class="fas fa-flask" style="color:var(--yellow)"></i>{{ lbl_dose }}</div>
+                <div class="tx-val" id="structDose">{{ ai_table.get('dose', '') }}</div>
+            </div>
+            <div class="tx-row">
+                <div class="tx-key"><i class="fas fa-calendar-alt" style="color:var(--purple)"></i>{{ lbl_when }}</div>
+                <div class="tx-val" id="structWhen">{{ ai_table.get('when_to_apply', lbl_when_val) }}</div>
+            </div>
+            <div class="tx-row">
+                <div class="tx-key"><i class="fas fa-redo" style="color:var(--green)"></i>{{ lbl_times }}</div>
+                <div class="tx-val" id="structTimes">{{ ai_table.get('frequency', lbl_times_val) }}</div>
+            </div>
+            <div class="tx-row">
+                <div class="tx-key"><i class="fas fa-rupee-sign" style="color:var(--green)"></i>{{ lbl_cost }}</div>
+                <div class="tx-val" id="structCost">{{ ai_table.get('cost', lbl_cost_val) }}</div>
+            </div>
+            <div class="tx-row" style="flex-direction:column;align-items:flex-start;">
+                <div style="display:flex;width:100%">
+                    <div class="tx-key" style="width:42%;flex-shrink:0;"><i class="fas fa-store"
+                            style="color:var(--yellow)"></i>{{ lbl_where }}</div>
+                    <div class="tx-val">{{ ai_table.get('where_to_buy', lbl_where_val) }}</div>
+                </div>
+                {% set district = profile.district if profile and profile.district else '' %}
+                {% set state = profile.state if profile and profile.state else '' %}
+                {% set maps_query = ('agricultural shop ' + district + ' ' + state + ' India')|urlencode %}
+                <div style="padding: 10px 16px 14px;width:100%;">
+                    <a id="mapsLink" data-fallback-href="https://maps.google.com/?q={{ maps_query }}"
+                       href="https://maps.google.com/?q={{ maps_query }}" target="_blank" rel="noopener"
+                        style="display:inline-flex;align-items:center;gap:8px;background:rgba(66,133,244,0.12);color:#4285F4;border:1px solid rgba(66,133,244,0.3);border-radius:10px;padding:9px 16px;font-size:.85rem;font-weight:700;text-decoration:none;transition:all .2s;"
+                        onmouseover="this.style.background='rgba(66,133,244,0.22)'"
+                        onmouseout="this.style.background='rgba(66,133,244,0.12)'">
+                        {{ ai_table.get('maps_cta', lbl_maps) }}
+                    </a>
+                </div>
+            </div>
+            <!-- Always show full AI text -->
+            <div class="tx-plain" id="fullTreatmentText">{{ result.treatment }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Action Timeline -->
+        <div class="timeline-wrap fade-in">
+            <div class="tl-title"><i class="fas fa-tasks" style="color:var(--blue)"></i> {{ lbl_timeline }}</div>
+            <div class="tl-steps">
+                <div class="tl-step">
+                    <div class="tl-day tl-d-today">{{ lbl_today }}</div>
+                    <div class="tl-text">{{ tl_today }}</div>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-day tl-d-1">{{ lbl_d1 }}</div>
+                    <div class="tl-text">{{ tl_d1 }}</div>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-day tl-d-14">{{ lbl_d14 }}</div>
+                    <div class="tl-text">{{ tl_d14 }}</div>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-day tl-d-30">{{ lbl_d30 }}</div>
+                    <div class="tl-text">{{ tl_d30 }}</div>
+                </div>
+            </div>
+        </div>
+        </div> <!-- /#reportExport -->
+
+        {% else %}
+        <div class="diag-panel">
+            <div class="dp-empty">
+                <div class="dp-icon"><i class="fas fa-satellite-dish"></i></div>
+                <h4 style="color:var(--text);font-weight:800;margin-bottom:12px;">{{ t('ready_analyse') }}</h4>
+                <p class="dp-text">{{ t('upload_clear_photo') }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /* ── Image Quality Feedback ── */
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewWrap = document.getElementById('imagePreviewWrap');
+    const preview = document.getElementById('imagePreview');
+    const placeholder = document.getElementById('dropPlaceholder');
+    const scanBtn = document.getElementById('scanBtn');
+    const fileNameEl = document.getElementById('fileName');
+    const qualBar = document.getElementById('imgQualityBar');
+    const qualText = document.getElementById('imgQualityText');
+
+    fileInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) showPreview(this.files[0]);
+    });
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault(); dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]?.type.startsWith('image/')) {
+            fileInput.files = e.dataTransfer.files;
+            showPreview(e.dataTransfer.files[0]);
+        }
+    });
+
+    function showPreview(file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            previewWrap.style.display = 'block';
+            placeholder.style.display = 'none';
+            fileNameEl.textContent = file.name;
+
+            // Image quality feedback
+            const sizeMB = file.size / (1024 * 1024);
+            qualBar.style.display = 'flex';
+            qualBar.className = 'img-quality-bar';
+            if (sizeMB > 5) {
+                qualBar.classList.add('iq-warn');
+                qualText.textContent = `⚠️ Large file (${sizeMB.toFixed(1)} MB) — may slow upload. Use a smaller photo if possible.`;
+            } else if (sizeMB < 0.05) {
+                qualBar.classList.add('iq-bad');
+                qualText.textContent = `⚠️ Very small file (${(file.size / 1024).toFixed(0)} KB) — low quality photo may reduce accuracy. Try a clearer photo.`;
+            } else {
+                qualBar.classList.add('iq-good');
+                qualText.textContent = `✅ Good image size (${sizeMB.toFixed(2)} MB) — looks suitable for detection.`;
+            }
+
+            // Check aspect ratio for quality hint
+            const img = new Image();
+            img.onload = () => {
+                const ar = img.width / img.height;
+                if (img.width < 200 || img.height < 200) {
+                    qualBar.className = 'img-quality-bar iq-bad';
+                    qualText.textContent = `⚠️ Low resolution image (${img.width}×${img.height}px). Take a closer, clearer photo for best results.`;
+                }
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', function () {
+        scanBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Analysing…';
+        scanBtn.style.opacity = '0.7';
+    });
+
+    /* ── Text-to-Speech (Listen Button) ── */
+    let speaking = false;
+    let currentUtterance = null;
+
+    function toggleSpeak() {
+        if (speaking) { stopSpeak(); return; }
+        startSpeak();
+    }
+
+    function startSpeak() {
+        const btn = document.getElementById('listenBtn');
+        const label = document.getElementById('listenLabel');
+        const icon = document.getElementById('listenIcon');
+
+        const disease = document.getElementById('diseaseName')?.textContent?.trim() || 'Unknown';
+        const treatment = document.getElementById('fullTreatmentText')?.textContent?.trim() || '';
+        const riskEl = document.querySelector('.rb-title');
+        const risk = riskEl?.textContent?.trim() || '';
+        const medicine = document.getElementById('structMedicine')?.textContent?.trim() || '';
+        // Use translated disease name if shown
+        const disTransEl = document.querySelector('.dis-trans');
+        const diseaseLocal = disTransEl?.textContent?.trim() || disease;
+
+        const lang = '{{ lang }}';
+        const langMap = { 'hi': 'hi-IN', 'kn': 'kn-IN', 'ta': 'ta-IN', 'te': 'te-IN', 'en': 'en-IN' };
+        const speechLang = langMap[lang] || 'en-IN';
+
+        // Build localized speech text — disease name in local, full treatment in local
+        let speakText;
+        if (lang === 'hi') {
+            speakText = `पहचानी गई बीमारी: ${diseaseLocal}. ${risk}. `;
+            if (medicine && medicine !== 'See full treatment below') speakText += `दवाई: ${medicine}. `;
+            speakText += `उपचार: ${treatment}`;
+        } else if (lang === 'kn') {
+            speakText = `ಕಂಡುಬಂದ ರೋಗ: ${diseaseLocal}. ${risk}. `;
+            if (medicine && medicine !== 'See full treatment below') speakText += `ಔಷಧ: ${medicine}. `;
+            speakText += `ಚಿಕಿತ್ಸೆ: ${treatment}`;
+        } else if (lang === 'ta') {
+            speakText = `கண்டறியப்பட்ட நோய்: ${diseaseLocal}. ${risk}. `;
+            if (medicine && medicine !== 'See full treatment below') speakText += `மருந்து: ${medicine}. `;
+            speakText += `சிகிச்சை: ${treatment}`;
+        } else if (lang === 'te') {
+            speakText = `గుర్తించిన వ్యాధి: ${diseaseLocal}. ${risk}. `;
+            if (medicine && medicine !== 'See full treatment below') speakText += `మందు: ${medicine}. `;
+            speakText += `చికిత్స: ${treatment}`;
+        } else {
+            speakText = `Disease detected: ${disease}. ${risk}. `;
+            if (medicine && medicine !== 'See full treatment below') speakText += `Medicine: ${medicine}. `;
+            speakText += `Treatment: ${treatment}`;
+        }
+
+        // Prefer a matching voice for the language with better fallback
+        function speakWithBestVoice(text, lang, rate) {
+            const utt = new SpeechSynthesisUtterance(text);
+            utt.lang = lang;
+            utt.rate = rate || 0.85;
+            utt.pitch = 1.0;
+            utt.volume = 1.0;
+            utt.onend = () => { speaking = false; resetListenBtn(); };
+            utt.onerror = (e) => { 
+                console.warn('Speech error:', e.error, '- using fallback');
+                speaking = false; 
+                resetListenBtn(); 
+            };
+
+            const voices = window.speechSynthesis.getVoices();
+            
+            // Try exact match first (e.g., 'hi-IN')
+            let match = voices.find(v => v.lang === lang);
+            
+            // Try language code match (e.g., 'hi' from 'hi-IN')
+            if (!match) {
+                const langCode = lang.split('-')[0];
+                match = voices.find(v => v.lang.startsWith(langCode));
+            }
+            
+            // Try Google voices specifically (better quality for Indian languages)
+            if (!match) {
+                const langCode = lang.split('-')[0];
+                match = voices.find(v => v.name.includes('Google') && v.lang.startsWith(langCode));
+            }
+            
+            // Fallback to English if no regional voice found
+            if (!match && lang !== 'en-IN') {
+                match = voices.find(v => v.lang.startsWith('en'));
+                console.log('Using English fallback voice');
+            }
+            
+            // Use first available voice as last resort
+            if (!match && voices.length > 0) {
+                match = voices[0];
+            }
+            
+            if (match) {
+                utt.voice = match;
+            }
+
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utt);
+            currentUtterance = utt;
+        }
+
+        // If voices not yet loaded, wait for them
+        if (window.speechSynthesis.getVoices().length === 0) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                speakWithBestVoice(speakText, speechLang, 0.88);
+            };
+        } else {
+            speakWithBestVoice(speakText, speechLang, 0.88);
+        }
+
+        speaking = true;
+        btn.classList.add('active');
+        icon.className = 'fas fa-stop';
+        label.textContent = '⏹ Stop';
+    }
+
+    function stopSpeak() {
+        window.speechSynthesis.cancel();
+        speaking = false;
+        resetListenBtn();
+    }
+
+    function resetListenBtn() {
+        const btn = document.getElementById('listenBtn');
+        const label = document.getElementById('listenLabel');
+        const icon = document.getElementById('listenIcon');
+        if (!btn) return;
+        btn.classList.remove('active');
+        icon.className = 'fas fa-volume-up';
+        label.textContent = '🔊 Listen';
+    }
+
+    /* ── WhatsApp Share ── */
+    function shareWhatsApp() {
+        const disease = document.getElementById('diseaseName')?.textContent?.trim() || 'Unknown';
+        const riskEl = document.querySelector('.rb-title');
+        const risk = riskEl?.textContent?.trim() || 'Unknown';
+        const conf = document.querySelector('.pred-pct')?.textContent?.trim() || '';
+        const crop = document.getElementById('cropSelect')?.value || '{{ selected_crop or "" }}';
+        const medicine = document.getElementById('structMedicine')?.textContent?.trim() || '';
+        const medicineLine = medicine && medicine !== 'See full treatment below' ? medicine : '';
+
+        let msg = `🌿 *KrishiMitra Disease Alert!*\n\n`;
+        if (crop) msg += `🌾 *Crop:* ${crop}\n`;
+        msg += `🦠 *Disease:* ${disease}`;
+        if (conf) msg += ` (${conf} confidence)`;
+        msg += `\n⚠️ *Risk:* ${risk}\n`;
+        if (medicineLine) msg += `💊 *Treatment:* ${medicineLine}\n`;
+        msg += `\n📲 _Download KrishiMitra for more AI-powered crop advice_\nhttps://krishimitra.app`;
+
+        const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    }
+
+    /* ── Download PDF ── */
+    async function downloadPDF() {
+        const { jsPDF } = window.jspdf || {};
+        if (!jsPDF || !window.html2canvas) {
+            alert('PDF libraries not loaded. Please refresh and try again.');
+            return;
+        }
+
+        const reportEl = document.getElementById('reportExport');
+        if (!reportEl || !document.getElementById('diseaseName')) {
+            alert('No detection result available to export.');
+            return;
+        }
+
+        const disease = (document.getElementById('diseaseName')?.textContent || 'Disease_Report').trim();
+        const fileSafeDisease = disease.replace(/[^\w\s-]/g, '').replace(/\s+/g, '_');
+
+        const canvas = await window.html2canvas(reportEl, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#0b1220'
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        const contentWidth = pageWidth - margin * 2;
+        const imgHeight = (canvas.height * contentWidth) / canvas.width;
+
+        let y = 0;
+        let remaining = imgHeight;
+        while (remaining > 0) {
+            if (y > 0) pdf.addPage();
+            pdf.addImage(imgData, 'PNG', margin, margin - y, contentWidth, imgHeight);
+            y += (pageHeight - margin * 2);
+            remaining -= (pageHeight - margin * 2);
+        }
+
+        pdf.save(`KrishiMitra_Disease_Report_${fileSafeDisease}.pdf`);
+    }
+
+    /* ── Confidence bar animation on load + extract medicine from treatment text ── */
+    document.addEventListener('DOMContentLoaded', () => {
+        // More accurate "Find nearby agri shops" using device GPS location
+        const mapsLink = document.getElementById('mapsLink');
+        if (mapsLink && navigator.geolocation) {
+            mapsLink.addEventListener('click', (e) => {
+                // allow default behavior if user holds ctrl/cmd to open new tab
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+
+                const fallbackHref = mapsLink.getAttribute('data-fallback-href') || mapsLink.href;
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const lat = pos.coords.latitude.toFixed(6);
+                        const lng = pos.coords.longitude.toFixed(6);
+                        const zoom = 14;
+                        const url = `https://www.google.com/maps/search/agricultural%20shop/@${lat},${lng},${zoom}z`;
+                        window.open(url, '_blank', 'noopener');
+                    },
+                    () => {
+                        window.open(fallbackHref, '_blank', 'noopener');
+                    },
+                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+                );
+            });
+        }
+
+        // Animate bars
+        document.querySelectorAll('.pred-bar-fill').forEach((bar, i) => {
+            const w = bar.style.width;
+            bar.style.width = '0';
+            setTimeout(() => { bar.style.width = w; }, 300 + i * 120);
+        });
+
+        // Extract structured fields from treatment text only for DB fallback.
+        // For AI source, Gemini already returns structured_table fields.
+        const treatEl = document.getElementById('fullTreatmentText');
+        if (!treatEl) return;
+        // Only skip JS extraction if AI already returned a fully structured table with medicine.
+        // If structured_table is missing (Gemini returned plain text only), run extraction anyway.
+        const isAiStructured = '{{ "1" if result and result.structured_table and result.structured_table.get("medicine") else "0" }}' === '1';
+        if (isAiStructured) return;
+        const text = treatEl.textContent;
+
+        // ── Medicine / Chemical name ──
+        // Match patterns like: "Apply Mancozeb 75% WP", "use Copper Oxychloride",
+        //   "Spray Carbendazim", "recommended: Chlorothalonil", "Trichoderma viride"
+        const medPatterns = [
+            /(?:apply|use|spray|with|using|recommend(?:ed)?[:\s]+|treatment[:\s]+|fungicide[:\s]+|pesticide[:\s]+|insecticide[:\s]+)([A-Z][\w\s%-]+?(?:\d+%[\s\w]+)?(?:WP|EC|SC|SL|WG|G|SP)?)/i,
+            /([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}\s+\d+%\s*(?:WP|EC|SC|SL|WG|G|SP))/,
+            /([A-Z][a-z]+(?:azim|azole|thiram|mancoz|chlor|tricho|copper|dithane|bavistin|blitox|zineb|captan|iprodione|propiconazole|hexaconazole)\w*)/i,
+        ];
+        let medicine = null;
+        for (const pat of medPatterns) {
+            const m = text.match(pat);
+            if (m && m[1] && m[1].trim().length > 3) { medicine = m[1].trim().replace(/[.,;]+$/, ''); break; }
+        }
+        const medEl = document.getElementById('structMedicine');
+        if (medEl) medEl.textContent = medicine || 'See full treatment below';
+
+        // ── Dose / How much ──
+        const doseMatch = text.match(/(\d+(?:\.\d+)?\s*(?:g|gm|gram|ml|litre|liter|kg|L)\s*(?:\/|per)\s*(?:\d+\s*)?(?:litre|liter|L|acre|hectare|ha|lit|l))/i)
+            || text.match(/(\d+\s*(?:g|gm|ml|kg|litre)\s*(?:per|of)\s*[\w\s]+)/i)
+            || text.match(/(?:dose[:\s]+|dosage[:\s]+|rate[:\s]+)([\d\.\s\w\/%-]+)/i);
+        const doseEl = document.getElementById('structDose');
+        if (doseEl) doseEl.textContent = doseMatch ? doseMatch[1].trim() : 'As per label / agronomist guidance';
+
+        // ── How many times ──
+        const timesMatch = text.match(/(\d+[-–]\d+\s*(?:times|applications?|sprays?|doses?)(?:[\s,]+every[\s\d\w]+)?)/i)
+            || text.match(/(?:repeat|apply)[\s\w]+?(\d+[-–]?\d*\s*(?:times|days?|weeks?))/i)
+            || text.match(/(once|twice|thrice|\d+\s*times?)(?:[\s]+every[\s\d\w]+)?/i);
+        const timesEl = document.getElementById('structTimes');
+        if (timesEl) timesEl.textContent = timesMatch ? timesMatch[1].trim() : '2–3 times, every 7–10 days';
+
+        // ── Approx cost ──
+        const costMatch = text.match(/(?:cost|price|rate|₹|Rs\.?)\s*([\d,]+\s*[-–]?\s*[\d,]*)/i)
+            || text.match(/([\d,]+)\s*(?:rupees?|INR|₹)/i);
+        const costEl = document.getElementById('structCost');
+        if (costEl && costMatch) costEl.textContent = '₹' + costMatch[1].trim() + ' approx.';
+    });
+</script>
+{% endblock %}

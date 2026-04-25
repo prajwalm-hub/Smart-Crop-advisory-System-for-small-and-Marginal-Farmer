@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Advisories{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h2><i class="fas fa-bullhorn"></i> Agricultural Advisories</h2>
+    
+    <div class="row mt-4">
+        {% for advisory in advisories %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5>{{ advisory.title }}</h5>
+                    <small>{{ advisory.category }} | {{ advisory.created_at.strftime('%Y-%m-%d') }}</small>
+                </div>
+                <div class="card-body">
+                    <p>{{ advisory.content }}</p>
+                    {% if advisory.crop_type %}
+                        <span class="badge bg-success">{{ advisory.crop_type }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

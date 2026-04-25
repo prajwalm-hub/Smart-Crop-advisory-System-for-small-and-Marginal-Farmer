@@ -1,0 +1,445 @@
+﻿{% extends "base.html" %}
+{% block title %}Settings & Configuration – KrishiMitra{% endblock %}
+
+{% block content %}
+<style>
+/* ── Premium Glass Settings UI ────────────────────────────── */
+.set-tabs {
+    display: flex; gap: 8px; background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 8px; margin-bottom: 32px; flex-wrap: wrap; backdrop-filter: var(--glass-blur);
+}
+.s-tab {
+    flex: 1; min-width: 140px; padding: 12px 20px; text-align: center;
+    border-radius: 12px; border: 1px solid transparent; background: transparent;
+    color: var(--text2); font-size: .85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    cursor: pointer; transition: all .3s; display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: inherit;
+}
+.s-tab:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+.s-tab.active { background: rgba(0,229,122,0.1); border-color: rgba(0,229,122,0.3); color: var(--green); box-shadow: 0 4px 15px rgba(0,229,122,0.2); }
+
+.s-panel { display: none; }
+.s-panel.active { display: block; animation: fadeIn .3s ease; }
+
+.s-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden; margin-bottom: 24px;
+    backdrop-filter: var(--glass-blur); box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.s-head {
+    padding: 24px 32px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px; background: rgba(0,0,0,0.1);
+}
+.s-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+}
+.sh-title { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+.sh-desc { font-size: .85rem; color: var(--text3); line-height: 1.5; }
+.s-body { padding: 32px; }
+
+/* Avatar HUD */
+.av-hud {
+    display: flex; align-items: center; gap: 24px; margin-bottom: 32px;
+    padding: 32px; background: linear-gradient(135deg, rgba(20,38,64,0.6) 0%, rgba(16,25,43,0.8) 100%); border-radius: 20px;
+    border: 1px solid var(--border); position: relative; overflow: hidden;
+}
+.av-hud::after { content:''; position:absolute; top:-50px; right:-50px; width:200px; height:200px; background:radial-gradient(circle, rgba(0,182,255,0.1) 0%, transparent 70%); filter:blur(30px); pointer-events:none; }
+
+.av-circle {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), #00B6FF);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; font-weight: 900; color: #000; flex-shrink: 0;
+    box-shadow: 0 0 0 6px rgba(0,229,122,0.2), 0 0 20px var(--green-glow); position: relative; z-index: 2;
+}
+.av-info { position: relative; z-index: 2; }
+.avi-name { font-size: 1.4rem; font-weight: 800; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 12px; }
+.avi-meta { font-size: .9rem; color: var(--text3); font-weight: 600; }
+.avi-badge { background: rgba(0,182,255,0.15); border: 1px solid rgba(0,182,255,0.3); color: var(--blue); font-size: .7rem; padding: 4px 10px; border-radius: 99px; text-transform: uppercase; letter-spacing: 1px; }
+
+/* Language Selector Override */
+.lang-opt {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px; border-radius: 14px;
+    border: 1px solid var(--border); background: rgba(0,0,0,0.2);
+    cursor: pointer; transition: all .2s; margin-bottom: 12px;
+}
+.lang-opt:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.02); transform: translateX(4px); }
+.lang-opt.selected { border-color: var(--blue); background: rgba(0,182,255,0.05); }
+.lang-opt input { display: none; }
+.lo-flag { font-size: 1.8rem; width: 40px; text-align: center; }
+.lo-name { font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.lo-native { font-size: .85rem; color: var(--text3); }
+.lo-check { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; background: var(--blue); color: #000; display: none; align-items: center; justify-content: center; font-size: .9rem; }
+.lang-opt.selected .lo-check { display: flex; animation: scaleIn .2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+@keyframes scaleIn { 0%{transform:scale(0)} 100%{transform:scale(1)} }
+
+/* Unified Soil Grid */
+.sg-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media(max-width: 600px) { .sg-wrap { grid-template-columns: repeat(2, 1fr); } }
+.sg-item { position: relative; }
+.sg-item input { position: absolute; opacity: 0; pointer-events: none; }
+.sg-item label { display: block; padding: 14px 10px; text-align: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: all .2s; font-size: .85rem; font-weight: 800; color: var(--text3); text-transform: uppercase; }
+.sg-item label:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+.sg-item input:checked + label { background: rgba(0,229,122,0.1); border-color: var(--green); color: var(--green); box-shadow: 0 4px 15px rgba(0,229,122,0.1); }
+
+/* Switch Toggle */
+.sci-switch { position: relative; width: 52px; height: 28px; flex-shrink: 0; }
+.sci-switch input { opacity: 0; width: 0; height: 0; }
+.sci-slider { position: absolute; inset: 0; background: rgba(255,255,255,0.1); border-radius: 99px; cursor: pointer; transition: .3s; border: 1px solid var(--border); }
+.sci-slider::before { content:''; position:absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--text3); left: 3px; top: 3px; transition: .3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+input:checked + .sci-slider { background: rgba(0,182,255,0.2); border-color: var(--blue); }
+input:checked + .sci-slider::before { transform: translateX(24px); background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+
+.n-row { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--border); }
+.n-row:last-child { border-bottom: none; }
+.n-info { display: flex; align-items: center; gap: 16px; }
+.ni-box { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.ni-title { font-size: .95rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+.ni-sub { font-size: .8rem; color: var(--text2); }
+
+/* Danger Zone */
+.d-zone { background: rgba(255,75,107,0.05); border: 1px dashed rgba(255,75,107,0.3); border-radius: 20px; padding: 32px; text-align: center; }
+.d-icon { font-size: 2.5rem; color: var(--red); margin-bottom: 16px; filter: drop-shadow(0 0 10px rgba(255,75,107,0.4)); }
+.d-title { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1.5px; }
+.d-desc { font-size: .9rem; color: var(--text2); max-width: 400px; margin: 0 auto 24px; line-height: 1.6; }
+</style>
+
+<div class="ks-page-header reveal">
+    <h1>
+        <div class="ph-icon" style="background:rgba(0,182,255,0.1);color:var(--blue);border:1px solid rgba(0,182,255,0.2)">
+            <i class="fas fa-sliders-h"></i>
+        </div>
+        {{ t('settings') }}
+    </h1>
+    <p>{{ t('manage_account') }}</p>
+</div>
+
+<div class="set-tabs reveal" style="transition-delay: 50ms;">
+    <button class="s-tab active" onclick="switchTab('profile')" id="t-profile"><i class="fas fa-satellite"></i> {{ t('profile') }}</button>
+    <button class="s-tab" onclick="switchTab('security')" id="t-security"><i class="fas fa-shield-alt"></i> {{ t('security') }}</button>
+    <button class="s-tab" onclick="switchTab('theme')" id="t-theme"><i class="fas fa-palette"></i> Theme</button>
+    <button class="s-tab" onclick="switchTab('language')" id="t-language"><i class="fas fa-globe-asia"></i> {{ t('language_preferences') }}</button>
+    <button class="s-tab" onclick="switchTab('notifications')" id="t-notifications"><i class="fas fa-broadcast-tower"></i> {{ t('notif_prefs') }}</button>
+</div>
+
+<!-- ==========================================
+     Profile Config
+=========================================== -->
+<div class="s-panel active" id="p-profile">
+    <div class="av-hud reveal" style="transition-delay: 100ms;">
+        <div class="av-circle">
+            {{ (profile.full_name[0] if profile and profile.full_name else current_user.username[0]).upper() }}
+        </div>
+        <div class="av-info">
+            <div class="avi-name">
+                {{ profile.full_name or current_user.username }}
+                <span class="avi-badge"><i class="fas fa-check-circle"></i> Authenticated Node</span>
+            </div>
+            <div class="avi-meta">
+                ID: @{{ current_user.username }}<br>Link: {{ current_user.email }}
+            </div>
+        </div>
+    </div>
+
+    <div class="s-card reveal" style="transition-delay: 150ms;">
+        <div class="s-head">
+            <div class="s-icon" style="background:rgba(0,229,122,0.1);color:var(--green)"><i class="fas fa-map-marked-alt"></i></div>
+            <div>
+                <div class="sh-title">{{ t('profile_information') }}</div>
+                <div class="sh-desc">{{ t('update_personal_details') }}</div>
+            </div>
+        </div>
+        <div class="s-body">
+            <form method="POST" action="{{ url_for('farmer_settings') }}">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="ks-form-group">
+                            <label class="ks-label">{{ t('full_name') }} <span style="color:var(--red)">*</span></label>
+                            <input type="text" name="full_name" class="ks-input" value="{{ profile.full_name or '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="ks-form-group">
+                            <label class="ks-label">{{ t('phone_number') }} <span style="color:var(--red)">*</span></label>
+                            <input type="tel" name="phone" class="ks-input" value="{{ profile.phone or '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="ks-form-group">
+                            <label class="ks-label">{{ t('state') }}</label>
+                            <select name="state" class="ks-select" required>
+                                <option value="" disabled selected>Unresolved</option>
+                                {% for state in states %}
+                                <option value="{{ state }}" {% if profile and profile.state == state %}selected{% endif %}>{{ state }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="ks-form-group">
+                            <label class="ks-label">{{ t('district') }}</label>
+                            <input type="text" name="district" class="ks-input" value="{{ profile.district or '' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="ks-form-group">
+                            <label class="ks-label">{{ t('village_location') }}</label>
+                            <input type="text" name="location" class="ks-input" value="{{ profile.location or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="ks-form-group" style="padding-top:16px; border-top:1px solid var(--border)">
+                            <label class="ks-label"><i class="fas fa-layer-group" style="color:var(--blue);margin-right:6px;"></i> {{ t('land_size') }}</label>
+                            <input type="number" name="land_size" class="ks-input" value="{{ profile.land_size or 0 }}" step="0.1" min="0">
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="ks-form-group">
+                            <label class="ks-label"><i class="fas fa-globe" style="color:var(--purple);margin-right:6px"></i> {{ t('soil_type') }}</label>
+                            <div class="sg-wrap">
+                                {% for soil in ['Clay','Sandy','Loamy','Black','Red','Alluvial'] %}
+                                <div class="sg-item">
+                                    <input type="radio" name="soil_type" id="s_{{ soil }}" value="{{ soil }}" {% if profile and profile.soil_type == soil %}checked{% endif %}>
+                                    <label for="s_{{ soil }}">{{ soil }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top:32px">
+                    <button type="submit" class="ks-btn ks-btn-green ks-btn-full ks-btn-lg" style="box-shadow: 0 6px 20px rgba(0,229,122,0.3)">
+                        <i class="fas fa-hdd"></i> {{ t('save_profile') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     Security Config
+=========================================== -->
+<div class="s-panel" id="p-security">
+    <div class="s-card">
+        <div class="s-head">
+            <div class="s-icon" style="background:rgba(255,75,107,0.1);color:var(--red)"><i class="fas fa-fingerprint"></i></div>
+            <div>
+                <div class="sh-title">{{ t('acct_security') }}</div>
+                <div class="sh-desc">{{ t('update_email_pwd') }}</div>
+            </div>
+        </div>
+        <div class="s-body">
+            <form method="POST" action="{{ url_for('farmer_settings') }}">
+                <div class="ks-form-group">
+                    <label class="ks-label">Immutable Root ID</label>
+                    <input type="text" class="ks-input" value="{{ current_user.username }}" disabled style="opacity:.5;background:rgba(0,0,0,0.3)">
+                </div>
+                <div class="ks-form-group">
+                    <label class="ks-label">Recovery Node (Email)</label>
+                    <input type="email" name="email" class="ks-input" value="{{ current_user.email }}" required>
+                </div>
+                <div style="height:1px; background:var(--border); margin:24px 0;"></div>
+                <div class="ks-form-group">
+                    <label class="ks-label">{{ t('password') }}</label>
+                    <input type="password" name="current_password" class="ks-input" placeholder="Required for deep alterations...">
+                </div>
+                <div class="ks-form-group">
+                    <label class="ks-label">{{ t('new_password') }}</label>
+                    <input type="password" name="new_password" class="ks-input" placeholder="{{ t('leave_blank_pwd') }}">
+                </div>
+                <div class="ks-form-group">
+                    <label class="ks-label">Verify Key</label>
+                    <input type="password" name="confirm_password" class="ks-input" placeholder="Re-enter sequence">
+                </div>
+                <button type="submit" class="ks-btn ks-btn-green ks-btn-full" style="background:linear-gradient(135deg, var(--red), var(--purple)); border-color:transparent; margin-top:16px;">
+                    <i class="fas fa-fire-alt"></i> {{ t('update_email_password') }}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-zone">
+        <div class="d-icon"><i class="fas fa-radiation"></i></div>
+        <div class="d-title">Critical Deletion Target</div>
+        <div class="d-desc">Initiating this protocol will irreversibly cascade delete all local metadata, yield telemetry, and AI predictions tied to this ID. Warning: No recovery partition exists.</div>
+        <button class="ks-btn" onclick="return confirm('WARNING: Are you sure you wish to initiate the scrub sequence?')" style="background:rgba(255,75,107,0.1); border:1px solid rgba(255,75,107,0.3); color:var(--red);">
+            <i class="fas fa-skull-crossbones"></i> Execute System Scrub
+        </button>
+    </div>
+</div>
+
+<!-- ==========================================
+     Language Config
+=========================================== -->
+<div class="s-panel" id="p-language">
+    <div class="s-card">
+        <div class="s-head">
+            <div class="s-icon" style="background:rgba(179,119,255,0.1);color:var(--purple)"><i class="fas fa-language"></i></div>
+            <div>
+                <div class="sh-title">{{ t('language_preferences') }}</div>
+                <div class="sh-desc">{{ t('language_info') }}</div>
+            </div>
+        </div>
+        <div class="s-body">
+            <form method="POST" action="{{ url_for('farmer_settings') }}">
+                {% set langs = [
+                    ('en', '🇬🇧', 'English', 'Global Standard'),
+                    ('hi', '🇮🇳', 'Hindi', 'हिंदी'),
+                    ('kn', '🇮🇳', 'Kannada', 'ಕನ್ನಡ'),
+                    ('ta', '🇮🇳', 'Tamil', 'தமிழ்'),
+                    ('te', '🇮🇳', 'Telugu', 'తెలుగు')
+                ] %}
+                
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+                {% for code, flag, name, native in langs %}
+                <label class="lang-opt {% if profile and profile.language_preference == code %}selected{% endif %}"
+                       onclick="this.closest('form').querySelector('[name=language]').value='{{ code }}'; this.closest('form').submit(); document.querySelectorAll('.lang-opt').forEach(l=>l.classList.remove('selected')); this.classList.add('selected')">
+                    <div class="lo-flag">{{ flag }}</div>
+                    <div style="flex:1">
+                        <div class="lo-name">{{ name }}</div>
+                        <div class="lo-native">{{ native }}</div>
+                    </div>
+                    <div class="lo-check"><i class="fas fa-power-off"></i></div>
+                    <input type="radio" name="language" value="{{ code }}" {% if profile and profile.language_preference == code %}checked{% endif %}>
+                </label>
+                {% endfor %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     Notifications Config
+=========================================== -->
+<div class="s-panel" id="p-notifications">
+    <div class="s-card">
+        <div class="s-head">
+            <div class="s-icon" style="background:rgba(0,182,255,0.1);color:var(--blue)"><i class="fas fa-satellite-dish"></i></div>
+            <div>
+                <div class="sh-title">{{ t('notif_prefs') }}</div>
+                <div class="sh-desc">Toggle specific transmission scopes from the central nervous system.</div>
+            </div>
+        </div>
+        <div class="s-body" style="padding:0">
+            <div style="padding:0 32px">
+            {% set notifs = [
+                ('cloud-showers-heavy',  'var(--blue)',  'Meteorological Grid',      'Storm paths, frost warnings, precipitation alerts'),
+                ('chart-area',           'var(--green)', 'Trading Node Updates',     'High-frequency mandi price fluctuations'),
+                ('bug',                  'var(--red)',   'Biological Threat Index',  'Pathogen and vector outbreak proximity alerts'),
+                ('brain',                'var(--purple)','Neural Advisory Core',     'Seasonal AI-generated operational strategies'),
+                ('server',               'var(--text2)', 'System Relay Logs',        'General account and background maintenance alerts')
+            ] %}
+            
+            {% for icon, clr, title, sub in notifs %}
+            <div class="n-row">
+                <div class="n-info">
+                    <div class="ni-box" style="background:rgba(255,255,255,0.05); color:{{clr}}"><i class="fas fa-{{ icon }}"></i></div>
+                    <div>
+                        <div class="ni-title">{{ title }}</div>
+                        <div class="ni-sub">{{ sub }}</div>
+                    </div>
+                </div>
+                <label class="sci-switch">
+                    <input type="checkbox" checked>
+                    <span class="sci-slider"></span>
+                </label>
+            </div>
+            {% endfor %}
+            </div>
+            
+            <div style="padding:32px; border-top:1px solid var(--border); background:rgba(0,0,0,0.1)">
+                <button class="ks-btn ks-btn-outline ks-btn-full ks-btn-lg" style="border-color:var(--blue); color:var(--blue); justify-content:center;">
+                    <i class="fas fa-sync"></i> Synchronize Node Connections
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div style="text-align:center; padding:24px; opacity:0.6;">
+        <i class="fas fa-microchip" style="font-size:2rem; margin-bottom:12px; color:var(--text3)"></i>
+        <div style="font-size:.9rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; color:var(--text2)">KrishiMitra Core OS v2.0</div>
+        <div style="font-size:.75rem; font-weight:600; color:var(--text3); margin-top:8px;">Running secure agricultural intelligence.</div>
+    </div>
+</div>
+
+<!-- ==========================================
+     Theme Config
+=========================================== -->
+<div class="s-panel" id="p-theme">
+    <div class="s-card">
+        <div class="s-head">
+            <div class="s-icon" style="background:rgba(245,166,35,0.1);color:var(--yellow)"><i class="fas fa-sun"></i></div>
+            <div>
+                <div class="sh-title">Interface Aesthetics</div>
+                <div class="sh-desc">Toggle the global UI rendering between low-light (Dark) and daylight modes.</div>
+            </div>
+        </div>
+        <div class="s-body">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+                <label class="lang-opt" id="themeOpDark" onclick="setTheme('dark')">
+                    <div class="lo-flag"><i class="fas fa-moon" style="color:var(--text)"></i></div>
+                    <div style="flex:1">
+                        <div class="lo-name">Midnight Emerald</div>
+                        <div class="lo-native">Low-light environment</div>
+                    </div>
+                    <div class="lo-check"><i class="fas fa-check"></i></div>
+                </label>
+                <label class="lang-opt" id="themeOpLight" onclick="setTheme('light')">
+                    <div class="lo-flag"><i class="fas fa-sun" style="color:var(--yellow)"></i></div>
+                    <div style="flex:1">
+                        <div class="lo-name">Daylight Aurora</div>
+                        <div class="lo-native">High-contrast daytime mode</div>
+                    </div>
+                    <div class="lo-check"><i class="fas fa-check"></i></div>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchTab(tab) {
+    document.querySelectorAll('.s-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.s-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('t-' + tab).classList.add('active');
+    document.getElementById('p-' + tab).classList.add('active');
+}
+
+function setTheme(mode) {
+    if (mode === 'light') {
+        document.documentElement.classList.add('light-mode');
+        localStorage.setItem('ks_theme', 'light');
+        document.getElementById('themeOpLight').classList.add('selected');
+        document.getElementById('themeOpDark').classList.remove('selected');
+    } else {
+        document.documentElement.classList.remove('light-mode');
+        localStorage.setItem('ks_theme', 'dark');
+        document.getElementById('themeOpDark').classList.add('selected');
+        document.getElementById('themeOpLight').classList.remove('selected');
+    }
+}
+
+// Initial UI state setup for theme
+document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('ks_theme') === 'light') {
+        document.getElementById('themeOpLight')?.classList.add('selected');
+    } else {
+        document.getElementById('themeOpDark')?.classList.add('selected');
+    }
+});
+
+const hash = location.hash.replace('#','');
+if (['profile','security','language','notifications','theme'].includes(hash)) {
+    switchTab(hash);
+}
+</script>
+{% endblock %}

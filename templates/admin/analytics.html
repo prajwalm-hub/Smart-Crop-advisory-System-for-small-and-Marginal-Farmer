@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h2><i class="fas fa-chart-bar"></i> Analytics Dashboard</h2>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>Crop Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead><tr><th>Crop</th><th>Count</th></tr></thead>
+                        <tbody>
+                            {% for crop, count in crop_stats %}
+                            <tr><td>{{ crop }}</td><td>{{ count }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Farmers by State</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead><tr><th>State</th><th>Farmers</th></tr></thead>
+                        <tbody>
+                            {% for state, count in state_stats %}
+                            <tr><td>{{ state }}</td><td>{{ count }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

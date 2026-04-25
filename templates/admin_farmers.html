@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Manage Farmers{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h2><i class="fas fa-users"></i> Manage Farmers</h2>
+    <div class="card mt-4">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Phone</th><th>Location</th><th>State</th><th>Land Size</th><th>Soil Type</th></tr>
+                </thead>
+                <tbody>
+                    {% for farmer in farmers %}
+                    <tr>
+                        <td>{{ farmer.id }}</td>
+                        <td>{{ farmer.full_name }}</td>
+                        <td>{{ farmer.phone }}</td>
+                        <td>{{ farmer.location }}</td>
+                        <td>{{ farmer.state }}</td>
+                        <td>{{ farmer.land_size }} acres</td>
+                        <td>{{ farmer.soil_type }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

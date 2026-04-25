@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('crop_rec_page_title') }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h2><i class="fas fa-seedling"></i> {{ t('crop_rec_page_title') }}</h2>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>{{ t('soil_weather_params') }}</h5>
+                </div>
+                <div class="card-body">
+                    <form id="cropRecommendationForm">
+                        <div class="mb-3">
+                            <label>{{ t('nitrogen_lbl') }}</label>
+                            <input type="number" class="form-control" id="nitrogen" value="50" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>{{ t('phosphorus_lbl') }}</label>
+                            <input type="number" class="form-control" id="phosphorus" value="50" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>{{ t('potassium_lbl') }}</label>
+                            <input type="number" class="form-control" id="potassium" value="50" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>{{ t('temperature_lbl') }}</label>
+                            <input type="number" class="form-control" id="temperature" value="25" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>{{ t('humidity_pct_lbl') }}</label>
+                            <input type="number" class="form-control" id="humidity" value="70" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>{{ t('ph_lbl') }}</label>
+                            <input type="number" step="0.1" class="form-control" id="ph" value="6.5" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>{{ t('rainfall_lbl') }}</label>
+                            <input type="number" class="form-control" id="rainfall" value="100" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">{{ t('get_rec_btn') }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>{{ t('rec_crop_title') }}</h5>
+                </div>
+                <div class="card-body text-center" id="recommendationResult">
+                    <p class="text-muted">{{ t('fill_form_msg') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('cropRecommendationForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const data = {
+        nitrogen: document.getElementById('nitrogen').value,
+        phosphorus: document.getElementById('phosphorus').value,
+        potassium: document.getElementById('potassium').value,
+        temperature: document.getElementById('temperature').value,
+        humidity: document.getElementById('humidity').value,
+        ph: document.getElementById('ph').value,
+        rainfall: document.getElementById('rainfall').value
+    };
+    const response = await fetch('/api/crop-recommendation', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (result.success) {
+        document.getElementById('recommendationResult').innerHTML = 
+            `<i class="fas fa-seedling fa-4x text-success mb-3"></i><h3>${result.crop}</h3><p>{{ t('rec_for_conditions') }}</p>`;
+    }
+});
+</script>
+{% endblock %}

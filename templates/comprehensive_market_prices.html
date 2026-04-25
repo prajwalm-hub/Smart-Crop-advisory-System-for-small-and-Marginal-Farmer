@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}Comprehensive Market Prices{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2><i class="fas fa-chart-line"></i> Comprehensive Market Prices</h2>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="row mt-3">
+        <div class="col-md-4">
+            <div class="input-group">
+                <input type="text" id="cropSearch" class="form-control" placeholder="Search crops...">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-secondary" onclick="searchCrops()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select id="categoryFilter" class="form-control" onchange="filterByCategory()">
+                <option value="">All Categories</option>
+                <option value="Cereals">Cereals</option>
+                <option value="Pulses">Pulses</option>
+                <option value="Oilseeds">Oilseeds</option>
+                <option value="Cash Crops">Cash Crops</option>
+                <option value="Spices">Spices</option>
+                <option value="Vegetables">Vegetables</option>
+                <option value="Fruits">Fruits</option>
+                <option value="Plantation">Plantation</option>
+                <option value="Fodder">Fodder</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select id="stateFilter" class="form-control" onchange="filterByState()">
+                <option value="">All States</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-success btn-block" onclick="refreshPrices()">
+                <i class="fas fa-sync"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Price Alerts -->
+    {% if alerts %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Price Alerts</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for alert in alerts[:6] %}
+                        <div class="col-md-4 mb-2">
+                            <div class="alert alert-{{ 'danger' if alert.severity == 'high' else 'warning' }} alert-sm">
+                                <strong>{{ alert.crop_name }}</strong><br>
+                                <small>{{ alert.message }} at {{ alert.market }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Category Tabs -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <ul class="nav nav-tabs" id="categoryTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="all-tab" data-toggle="tab" href="#all" role="tab">All Crops</a>
+                </li>
+                {% for category in category_prices.keys() %}
+                <li class="nav-item">
+                    <a class="nav-link" id="{{ category.lower().replace(' ', '-') }}-tab" data-toggle="tab" 
+                       href="#{{ category.lower().replace(' ', '-') }}" role="tab">{{ category }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content mt-3" id="categoryTabContent">
+        <!-- All Crops Tab -->
+        <div class="tab-pane fade show active" id="all" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="allCropsTable">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Crop Name</th>
+                                    <th>Category</th>
+                                    <th>Market</th>
+                                    <th>State</th>
+                                    <th>Unit</th>
+                                    <th>Min Price (₹)</th>
+                                    <th>Max Price (₹)</th>
+                                    <th>Modal Price (₹)</th>
+                                    <th>Trend</th>
+                                    <th>Quality</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for price in all_prices %}
+                                <tr>
+                                    <td><strong>{{ price.crop_name }}</strong></td>
+                                    <td><span class="badge badge-secondary">{{ price.category }}</span></td>
+                                    <td>{{ price.market }}</td>
+                                    <td>{{ price.state }}</td>
+                                    <td>{{ price.unit }}</td>
+                                    <td>₹{{ "%.2f"|format(price.min_price) }}</td>
+                                    <td>₹{{ "%.2f"|format(price.max_price) }}</td>
+                                    <td><strong>₹{{ "%.2f"|format(price.modal_price) }}</strong></td>
+                                    <td>
+                                        {% if price.trend == 'up' %}
+                                            <i class="fas fa-arrow-up text-success"></i>
+                                        {% elif price.trend == 'down' %}
+                                            <i class="fas fa-arrow-down text-danger"></i>
+                                        {% else %}
+                                            <i class="fas fa-minus text-warning"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ price.quality }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category-wise Tabs -->
+        {% for category, prices in category_prices.items() %}
+        <div class="tab-pane fade" id="{{ category.lower().replace(' ', '-') }}" role="tabpanel">
+            <div class="card">
+                <div class="card-header">
+                    <h5>{{ category }} - {{ prices|length }} crops</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for price in prices %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border-left-primary">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ price.crop_name }}</h6>
+                                    <p class="card-text">
+                                        <strong>₹{{ "%.2f"|format(price.modal_price) }}</strong> per {{ price.unit }}<br>
+                                        <small class="text-muted">{{ price.market }}, {{ price.state }}</small><br>
+                                        <small>Range: ₹{{ "%.2f"|format(price.min_price) }} - ₹{{ "%.2f"|format(price.max_price) }}</small>
+                                    </p>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="badge badge-{{ 'success' if price.trend == 'up' else 'danger' if price.trend == 'down' else 'warning' }}">
+                                            {{ price.trend|title }}
+                                        </span>
+                                        <span class="badge badge-info">{{ price.quality }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Top Traded Crops -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-trophy"></i> Top Traded Crops</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for crop in top_traded[:6] %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5>{{ crop.crop_name }}</h5>
+                                    <p class="text-primary">₹{{ "%.2f"|format(crop.modal_price) }} per {{ crop.unit }}</p>
+                                    <small class="text-muted">Volume: {{ crop.volume }} {{ crop.unit }}s</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Summary -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h4>{{ all_prices|length }}</h4>
+                    <p>Total Crops Listed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h4>{{ category_prices|length }}</h4>
+                    <p>Categories</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h4>{{ alerts|length if alerts else 0 }}</h4>
+                    <p>Price Alerts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h4>{{ (all_prices | selectattr('trend', 'equalto', 'up') | list | length) }}</h4>
+                    <p>Prices Rising</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Search functionality
+function searchCrops() {
+    const searchTerm = document.getElementById('cropSearch').value.toLowerCase();
+    const table = document.getElementById('allCropsTable');
+    const rows = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < rows.length; i++) {
+        const cropName = rows[i].getElementsByTagName('td')[0].textContent.toLowerCase();
+        if (cropName.includes(searchTerm)) {
+            rows[i].style.display = '';
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+}
+
+// Filter by category
+function filterByCategory() {
+    const category = document.getElementById('categoryFilter').value;
+    const table = document.getElementById('allCropsTable');
+    const rows = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < rows.length; i++) {
+        const rowCategory = rows[i].getElementsByTagName('td')[1].textContent;
+        if (category === '' || rowCategory.includes(category)) {
+            rows[i].style.display = '';
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+}
+
+// Filter by state
+function filterByState() {
+    const state = document.getElementById('stateFilter').value;
+    const table = document.getElementById('allCropsTable');
+    const rows = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < rows.length; i++) {
+        const rowState = rows[i].getElementsByTagName('td')[3].textContent;
+        if (state === '' || rowState.includes(state)) {
+            rows[i].style.display = '';
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+}
+
+// Refresh prices
+function refreshPrices() {
+    location.reload();
+}
+
+// Auto-refresh every 5 minutes
+setInterval(refreshPrices, 300000);
+</script>
+{% endblock %}

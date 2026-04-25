@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}IoT Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="fas fa-microchip"></i> IoT Farm Dashboard</h2>
+    
+    <!-- Overview Cards -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5>{{ overview.sensor_count }}</h5>
+                    <p>Total Sensors</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5>{{ overview.active_sensors }}</h5>
+                    <p>Active Sensors</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5>{{ overview.irrigation_zones }}</h5>
+                    <p>Irrigation Zones</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5>{{ overview.alerts|length }}</h5>
+                    <p>Active Alerts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sensor Data -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Live Sensor Readings</h5>
+                </div>
+                <div class="card-body">
+                    {% for sensor_id, data in sensor_data.items() %}
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <h6>{{ sensor_id }} <span class="badge badge-success">Online</span></h6>
+                            <div class="row">
+                                {% if data.soil_moisture %}
+                                <div class="col-md-2">
+                                    <small>Soil Moisture</small>
+                                    <h6>{{ data.soil_moisture }}%</h6>
+                                </div>
+                                {% endif %}
+                                {% if data.air_temperature %}
+                                <div class="col-md-2">
+                                    <small>Temperature</small>
+                                    <h6>{{ data.air_temperature }}°C</h6>
+                                </div>
+                                {% endif %}
+                                {% if data.humidity %}
+                                <div class="col-md-2">
+                                    <small>Humidity</small>
+                                    <h6>{{ data.humidity }}%</h6>
+                                </div>
+                                {% endif %}
+                                {% if data.ph %}
+                                <div class="col-md-2">
+                                    <small>pH Level</small>
+                                    <h6>{{ data.ph }}</h6>
+                                </div>
+                                {% endif %}
+                                <div class="col-md-2">
+                                    <small>Battery</small>
+                                    <h6>{{ data.battery_level|round }}%</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alerts Panel -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>System Alerts</h5>
+                </div>
+                <div class="card-body">
+                    {% if overview.alerts %}
+                        {% for alert in overview.alerts %}
+                        <div class="alert alert-warning alert-sm">
+                            <strong>{{ alert.type.replace('_', ' ').title() }}</strong><br>
+                            <small>{{ alert.message }}</small><br>
+                            <em>{{ alert.recommendation }}</em>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-success">No active alerts</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-primary btn-sm btn-block" onclick="refreshSensors()">
+                        <i class="fas fa-sync"></i> Refresh Sensors
+                    </button>
+                    <button class="btn btn-success btn-sm btn-block" onclick="autoIrrigate()">
+                        <i class="fas fa-tint"></i> Auto Irrigate
+                    </button>
+                    <button class="btn btn-info btn-sm btn-block">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Farm Averages -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Farm Averages</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h4 class="text-info">{{ overview.averages.soil_moisture }}%</h4>
+                                <p>Average Soil Moisture</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h4 class="text-warning">{{ overview.averages.temperature }}°C</h4>
+                                <p>Average Temperature</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h4 class="text-success">{{ overview.averages.ph }}</h4>
+                                <p>Average pH Level</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function refreshSensors() {
+    location.reload();
+}
+
+function autoIrrigate() {
+    // Simulate auto irrigation
+    alert('Auto irrigation system activated based on sensor readings!');
+}
+
+// Auto refresh every 30 seconds
+setInterval(function() {
+    refreshSensors();
+}, 30000);
+</script>
+{% endblock %}

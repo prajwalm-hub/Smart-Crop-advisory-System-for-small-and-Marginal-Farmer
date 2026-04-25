@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('my_profile') }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h2><i class="fas fa-user"></i> {{ t('my_profile') }}</h2>
+    <div class="card mt-4">
+        <div class="card-body">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label>{{ t('full_name') }}</label>
+                        <input type="text" class="form-control" name="full_name" value="{{ profile.full_name if profile else '' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>{{ t('phone') }}</label>
+                        <input type="text" class="form-control" name="phone" value="{{ profile.phone if profile else '' }}">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label>{{ t('village_location') }}</label>
+                        <input type="text" class="form-control" name="location" value="{{ profile.location if profile else '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label>{{ t('state') }}</label>
+                        <select class="form-control" name="state" id="stateSelect" onchange="loadDistricts()">
+                            <option value="">{{ t('select_state') }}</option>
+                            <option value="Karnataka" {% if profile and profile.state == 'Karnataka' %}selected{% endif %}>Karnataka</option>
+                            <option value="Maharashtra" {% if profile and profile.state == 'Maharashtra' %}selected{% endif %}>Maharashtra</option>
+                            <option value="Tamil Nadu" {% if profile and profile.state == 'Tamil Nadu' %}selected{% endif %}>Tamil Nadu</option>
+                            <option value="Andhra Pradesh" {% if profile and profile.state == 'Andhra Pradesh' %}selected{% endif %}>Andhra Pradesh</option>
+                            <option value="Kerala" {% if profile and profile.state == 'Kerala' %}selected{% endif %}>Kerala</option>
+                            <option value="Punjab" {% if profile and profile.state == 'Punjab' %}selected{% endif %}>Punjab</option>
+                            <option value="Haryana" {% if profile and profile.state == 'Haryana' %}selected{% endif %}>Haryana</option>
+                            <option value="Uttar Pradesh" {% if profile and profile.state == 'Uttar Pradesh' %}selected{% endif %}>Uttar Pradesh</option>
+                            <option value="West Bengal" {% if profile and profile.state == 'West Bengal' %}selected{% endif %}>West Bengal</option>
+                            <option value="Gujarat" {% if profile and profile.state == 'Gujarat' %}selected{% endif %}>Gujarat</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label>{{ t('district') }}</label>
+                        <select class="form-control" name="district" id="districtSelect">
+                            <option value="">{{ t('select_district') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <script>
+                const statesData = {
+                    'Karnataka': ['Bangalore', 'Mysore', 'Mangalore', 'Hubli', 'Belgaum'],
+                    'Maharashtra': ['Mumbai', 'Pune', 'Nagpur', 'Nashik', 'Aurangabad'],
+                    'Tamil Nadu': ['Chennai', 'Coimbatore', 'Madurai', 'Trichy', 'Salem'],
+                    'Andhra Pradesh': ['Hyderabad', 'Vijayawada', 'Visakhapatnam', 'Guntur', 'Tirupati'],
+                    'Kerala': ['Thiruvananthapuram', 'Kochi', 'Kozhikode', 'Thrissur', 'Kollam'],
+                    'Punjab': ['Ludhiana', 'Amritsar', 'Jalandhar', 'Patiala', 'Bathinda'],
+                    'Haryana': ['Gurgaon', 'Faridabad', 'Panipat', 'Ambala', 'Karnal'],
+                    'Uttar Pradesh': ['Lucknow', 'Kanpur', 'Agra', 'Varanasi', 'Meerut'],
+                    'West Bengal': ['Kolkata', 'Howrah', 'Durgapur', 'Asansol', 'Siliguri'],
+                    'Gujarat': ['Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Bhavnagar']
+                };
+                const currentDistrict = "{{ profile.district if profile else '' }}";
+                
+                function loadDistricts() {
+                    const state = document.getElementById('stateSelect').value;
+                    const districtSelect = document.getElementById('districtSelect');
+                    districtSelect.innerHTML = '<option value="">{{ t("select_district") }}</option>';
+                    
+                    if (state && statesData[state]) {
+                        statesData[state].forEach(district => {
+                            const option = document.createElement('option');
+                            option.value = district;
+                            option.textContent = district;
+                            if (district === currentDistrict) option.selected = true;
+                            districtSelect.appendChild(option);
+                        });
+                    }
+                }
+                
+                // Load districts on page load if state is selected
+                window.onload = function() {
+                    const stateSelect = document.getElementById('stateSelect');
+                    if (stateSelect && stateSelect.value) {
+                        loadDistricts();
+                    }
+                };
+                </script>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label>{{ t('land_size') }}</label>
+                        <input type="number" step="0.1" class="form-control" name="land_size" value="{{ profile.land_size if profile else 0 }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>{{ t('soil_type') }}</label>
+                        <select class="form-control" name="soil_type">
+                            <option>Loamy</option>
+                            <option>Clay</option>
+                            <option>Sandy</option>
+                            <option>Black</option>
+                            <option>Red</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">{{ t('update_profile') }}</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

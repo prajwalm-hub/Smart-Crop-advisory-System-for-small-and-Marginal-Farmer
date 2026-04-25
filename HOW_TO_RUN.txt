@@ -1,0 +1,102 @@
+﻿================================================================
+  KrishiMitra — Smart Crop Advisory System
+  HOW TO RUN THE PROJECT
+================================================================
+
+REQUIREMENTS
+------------
+  - Python 3.10 installed
+  - Internet connection (for weather, chatbot, market prices)
+
+----------------------------------------------------------------
+STEP 1 — Open Terminal / Command Prompt
+----------------------------------------------------------------
+  Press  Windows + X  → Click "Terminal" or "PowerShell"
+
+----------------------------------------------------------------
+STEP 2 — Go to Project Folder
+----------------------------------------------------------------
+  cd "c:\Users\prajwal m\Downloads\8th sem final project (2)\8th sem final project\SmartCropAdvisory"
+
+----------------------------------------------------------------
+STEP 3 — Run the Project
+----------------------------------------------------------------
+  py -3.10 app.py
+
+----------------------------------------------------------------
+STEP 4 — Open in Browser
+----------------------------------------------------------------
+  Open any browser (Chrome, Edge)
+  Go to:  http://127.0.0.1:5000
+
+----------------------------------------------------------------
+STEP 5 — Login
+----------------------------------------------------------------
+  Admin Login:
+    Username : admin
+    Password : admin123
+
+  Farmer Login:
+    Register a new account from the Register page
+    OR use any previously created farmer account
+
+----------------------------------------------------------------
+TO STOP THE SERVER
+----------------------------------------------------------------
+  Press  Ctrl + C  in the terminal
+
+================================================================
+QUICK RUN (One Command)
+================================================================
+
+  cd "c:\Users\prajwal m\Downloads\8th sem final project (2)\8th sem final project\SmartCropAdvisory" && py -3.10 app.py
+
+================================================================
+WHAT HAPPENS ON STARTUP
+================================================================
+
+  1. Flask web server starts on port 5000
+  2. SQLite database is created automatically (if not exists)
+  3. APScheduler starts — fetches market prices for 17 states
+  4. App is ready at http://127.0.0.1:5000
+
+================================================================
+PROJECT FOLDER STRUCTURE
+================================================================
+
+  app.py                  → Main Flask application (all routes)
+  models.py               → Database models (10 tables)
+  config.py               → API keys configuration
+  requirements.txt        → All Python dependencies
+
+  ml_models/
+    disease_model.h5      → Trained MobileNetV2 model (63 classes)
+    class_names.json      → 63 disease class names
+    crop_recommendation.py→ RandomForest crop recommendation
+
+  services/
+    chatbot_service.py    → AI chatbot (Gemini / GPT)
+    market_scheduler.py   → Daily market price scheduler
+    weather_service.py    → OpenWeatherMap integration
+    yield_prediction_service.py → Yield prediction
+
+  templates/              → HTML pages (Jinja2)
+  static/                 → CSS, JS, Images
+  data/                   → Government schemes, market data
+  instance/               → SQLite database file
+
+================================================================
+IF YOU GET ANY ERROR
+================================================================
+
+  Error: "No module named flask"
+  Fix  : py -3.10 -m pip install -r requirements.txt
+
+  Error: "Port 5000 already in use"
+  Fix  : Close any other running server, or restart PC
+
+  Error: "py is not recognized"
+  Fix  : Use  python  instead of  py -3.10
+         python app.py
+
+================================================================

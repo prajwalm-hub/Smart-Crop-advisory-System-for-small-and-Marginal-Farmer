@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#22c55e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="KrishiMitra">
+    <meta name="description" content="KrishiMitra – AI-powered smart farming advisory for Indian farmers">
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico">
+    <link rel="apple-touch-icon" href="/static/images/apple-touch-icon.png">
+    <title>{% block title %}KrishiMitra – Smart Crop Advisory{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Bootstrap (grid + utilities only, we override everything) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <script>
+        if (localStorage.getItem('ks_theme') === 'light') {
+            document.documentElement.classList.add('light-mode');
+        }
+    </script>
+
+    <style>
+    /* ════════════════════════════════════════════════════════════════
+       KRISHIMITRA — PREMIUM GLASSMORPHISM SYSTEM
+       Deep Midnight & Neon Emerald · Outfit / Inter
+    ════════════════════════════════════════════════════════════════ */
+
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+        --bg:          #050810;
+        --bg2:         #0A0F1D;
+        --bg3:         #111827;
+        --surface:     rgba(16, 25, 43, 0.6);
+        --surface2:    rgba(25, 38, 64, 0.65);
+        --surface-solid:#141D30;
+        --border:      rgba(255,255,255,0.06);
+        --border2:     rgba(255,255,255,0.12);
+
+        --green:       #00E57A;
+        --green-dim:   #00BA63;
+        --green-glow:  rgba(0,229,122,0.25);
+        --green-bg:    rgba(0,229,122,0.1);
+
+        --text:        #F8FAFC;
+        --text2:       #A1B2C9;
+        --text3:       #64748b;
+
+        --red:         #FF4B6B;
+        --yellow:      #F5A623;
+        --blue:        #00B6FF;
+        --purple:      #B377FF;
+
+        --sidebar-w:   260px;
+        --topbar-h:    70px;
+        --radius:      16px;
+        --radius-lg:   24px;
+        
+        --glass-blur:  blur(20px);
+
+        --shadow-sm:   0 4px 12px rgba(0,0,0,0.2);
+        --shadow:      0 8px 32px rgba(0,0,0,0.5);
+        --shadow-lg:   0 16px 48px rgba(0,0,0,0.7);
+    }
+
+    html.light-mode {
+        --bg:          #F4F7FB;
+        --bg2:         #FFFFFF;
+        --bg3:         #E2E8F0;
+        --surface:     rgba(255, 255, 255, 0.95);
+        --surface2:    #FFFFFF;
+        --surface-solid:#FFFFFF;
+        --border:      rgba(0, 0, 0, 0.1);
+        --border2:     rgba(0, 0, 0, 0.15);
+        --text:        #0F172A;
+        --text2:       #334155;
+        --text3:       #64748B;
+        --green:       #00A859;
+        --green-dim:   #00E57A;
+        --green-bg:    rgba(0, 168, 89, 0.15);
+        --shadow-sm:   0 4px 12px rgba(0,0,0,0.05);
+        --shadow:      0 8px 32px rgba(0,0,0,0.08);
+        --shadow-lg:   0 16px 48px rgba(0,0,0,0.12);
+    }
+    
+    html.light-mode body::before { background: radial-gradient(circle, rgba(0,229,122,0.12), transparent 70%); }
+    html.light-mode body::after { background: radial-gradient(circle, rgba(0,182,255,0.08), transparent 70%); }
+    html.light-mode .ks-select option, html.light-mode .ks-topbar-dropdown-menu { background: #FFFFFF; color: var(--text); }
+    html.light-mode .ks-topbar-avatar { color: var(--text); border-color: transparent; }
+    html.light-mode .brand-name { background: var(--text); -webkit-background-clip: text; background-clip: text; }
+    html.light-mode .ks-btn-outline { color: var(--text); border-color: var(--text3); }
+    html.light-mode .ks-btn-outline:hover { color: var(--green); border-color: var(--green); }
+    html.light-mode .ks-nav-link.active { background: var(--green); color: var(--text) !important; }
+    html.light-mode .ks-nav-link.active .nav-icon { background: rgba(255,255,255,0.2) !important; color: var(--text) !important; }
+    
+    /* Force hardcoded #fff texts to dark in light mode */
+    html.light-mode .feat-title, html.light-mode .section-head, html.light-mode .h-val,
+    html.light-mode .sh-title, html.light-mode .hero-title, html.light-mode .feat-icon,
+    html.light-mode h2, html.light-mode h3, html.light-mode h4, html.light-mode .sc-title { color: var(--text) !important; }
+    
+    html.light-mode .dash-hero { background: var(--surface) !important; }
+    html.light-mode .ks-topbar { background: rgba(255,255,255,0.85) !important; }
+    html.light-mode .ks-sidebar-label { color: var(--text3); }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        position: relative;
+    }
+
+    /* Localization specific font handling */
+    html[lang="kn"], html[lang="kn"] body { font-family: 'Noto Sans Kannada', 'Outfit', sans-serif !important; }
+    html[lang="hi"], html[lang="hi"] body { font-family: 'Noto Sans', 'Outfit', sans-serif !important; }
+    html[lang="ta"], html[lang="ta"] body { font-family: 'Noto Sans', 'Outfit', sans-serif !important; }
+    html[lang="te"], html[lang="te"] body { font-family: 'Noto Sans', 'Outfit', sans-serif !important; }
+
+    /* Boost legibility for localized languages */
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .ks-nav-link { font-size: 1.05rem; font-weight: 600; }
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .ks-sidebar-label { font-size: .85rem; font-weight: 800; }
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .brand-name { font-size: 1.35rem; }
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .ks-card-head { font-size: 1.05rem; font-weight: 700; }
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) p, 
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .sh-desc, 
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .nh-desc { font-size: 1.05rem; line-height: 1.6; }
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .ks-btn { font-size: 1.05rem; font-weight: 700; }
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .ks-label { font-size: 1rem; font-weight: 600; }
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .ks-input,
+    :is(html[lang="kn"], html[lang="hi"], html[lang="ta"], html[lang="te"]) .ks-select { font-size: 1.05rem; }
+
+    /* Cinematic background meshes */
+    body::before, body::after {
+        content: ''; position: fixed; border-radius: 50%;
+        filter: blur(140px); z-index: -1; pointer-events: none;
+    }
+    body::before {
+        top: -10%; left: -5%; width: 600px; height: 600px;
+        background: radial-gradient(circle, var(--green-bg), transparent 70%);
+    }
+    body::after {
+        bottom: -20%; right: -10%; width: 800px; height: 800px;
+        background: radial-gradient(circle, rgba(0,182,255,0.05), transparent 70%);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+    /* Topbar */
+    .ks-topbar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+        height: var(--topbar-h);
+        background: rgba(5,8,16,0.6);
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; padding: 0 24px 0 0;
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+    }
+    .ks-topbar-brand {
+        width: var(--sidebar-w); display: flex; align-items: center; gap: 12px;
+        padding: 0 24px; text-decoration: none; flex-shrink: 0;
+    }
+    .brand-icon {
+        width: 38px; height: 38px; border-radius: 12px;
+        background: linear-gradient(135deg, var(--green), var(--blue));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; color: var(--text); box-shadow: 0 4px 16px var(--green-glow);
+    }
+    .brand-name {
+        font-size: 1.25rem; font-weight: 800;
+        background: linear-gradient(135deg, #fff 40%, var(--green) 100%);
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    
+    .ks-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .ks-hamburger {
+        display: none; background: transparent; border: none;
+        color: var(--text2); font-size: 1.4rem; padding: 8px; cursor: pointer;
+    }
+
+    /* Glass Sidebar */
+    .ks-sidebar {
+        position: fixed; top: var(--topbar-h); left: 0;
+        width: var(--sidebar-w); height: calc(100vh - var(--topbar-h));
+        background: var(--surface); border-right: 1px solid var(--border);
+        display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+        z-index: 150; backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+        transition: transform .3s cubic-bezier(.4,0,.2,1);
+    }
+    .ks-sidebar-inner { padding: 24px 16px 40px; }
+    .ks-sidebar-label {
+        font-size: .65rem; font-weight: 800; letter-spacing: 1.5px;
+        color: var(--text3); text-transform: uppercase; padding: 16px 14px 10px;
+    }
+    .ks-nav-link {
+        display: flex; align-items: center; gap: 14px;
+        padding: 12px 14px; border-radius: 12px; margin-bottom: 4px;
+        color: var(--text2); text-decoration: none; font-size: .95rem; font-weight: 500;
+        transition: all .25s ease; position: relative; overflow: hidden;
+    }
+    .ks-nav-link::before {
+        content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px;
+        background: var(--green); transform: scaleY(0); transition: transform .25s;
+        border-radius: 0 4px 4px 0;
+    }
+    .nav-icon {
+        width: 32px; height: 32px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .9rem; flex-shrink: 0; color: var(--text3);
+        background: rgba(255,255,255,0.03); transition: all .25s;
+    }
+    .ks-nav-link:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .ks-nav-link:hover .nav-icon { color: var(--green); background: var(--green-bg); transform: scale(1.1); }
+    
+    .ks-nav-link.active { color: var(--text); background: var(--green-bg); font-weight: 600; }
+    .ks-nav-link.active::before { transform: scaleY(1); }
+    .ks-nav-link.active .nav-icon { background: var(--green); color: var(--text); box-shadow: 0 4px 16px var(--green-glow); }
+    
+    .nav-badge {
+        margin-left: auto; background: var(--red); color: var(--text);
+        font-size: .65rem; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+    }
+
+    /* Main Container */
+    .ks-main {
+        margin-left: var(--sidebar-w); padding-top: var(--topbar-h);
+        min-height: 100vh; transition: margin-left .3s; z-index: 10; position: relative;
+    }
+    .ks-main-inner { padding: 32px 32px 64px; max-width: 1440px; margin: 0 auto; }
+    .ks-main.no-sidebar { margin-left: 0; }
+
+    /* Glass Cards */
+    .ks-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden; backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        box-shadow: var(--shadow-sm);
+        transition: transform .3s, box-shadow .3s, border-color .3s;
+        margin-bottom: 24px;
+    }
+    .ks-card:hover { border-color: rgba(255,255,255,0.15); box-shadow: var(--shadow); }
+    .ks-card-head {
+        padding: 20px 24px; border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; gap: 12px;
+        font-size: .85rem; font-weight: 800; text-transform: uppercase;
+        letter-spacing: 1px; color: var(--text2);
+    }
+    .ks-card-head .ch-icon {
+        width: 32px; height: 32px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .9rem; background: rgba(255,255,255,0.05); color: var(--text);
+    }
+    .ks-card-body { padding: 24px; }
+
+    /* Page Header */
+    .ks-page-header { margin-bottom: 32px; position: relative; }
+    .ks-page-header::after {
+        content: ''; position: absolute; left: 0; bottom: -16px; width: 60px; height: 4px;
+        background: linear-gradient(90deg, var(--green), transparent); border-radius: 4px;
+    }
+    .ks-page-header h1 {
+        font-size: 2rem; font-weight: 800; color: var(--text); margin: 0 0 8px;
+        display: flex; align-items: center; gap: 16px; letter-spacing: -0.5px;
+    }
+    .ks-page-header p { font-size: 1rem; color: var(--text2); margin: 0; padding-left: 0; font-weight: 400; }
+    .ph-icon {
+        width: 48px; height: 48px; border-radius: 14px;
+        background: var(--surface); border: 1px solid var(--border);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.2rem; color: var(--green); box-shadow: 0 4px 16px var(--green-glow);
+    }
+
+    /* Buttons */
+    .ks-btn {
+        display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+        padding: 12px 24px; border-radius: 12px; font-size: .95rem; font-weight: 700;
+        border: none; cursor: pointer; text-decoration: none;
+        transition: all .25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        font-family: inherit; position: relative; overflow: hidden;
+    }
+    .ks-btn:active { transform: scale(0.96); }
+    .ks-btn-green {
+        background: linear-gradient(135deg, var(--green), var(--green-dim));
+        color: #000; box-shadow: 0 6px 20px var(--green-glow); border: 1px solid rgba(255,255,255,0.2);
+    }
+    .ks-btn-green:hover { box-shadow: 0 8px 28px rgba(0,229,122,0.4); transform: translateY(-2px); }
+    .ks-btn-outline {
+        background: var(--surface-solid); color: var(--text); border: 1px solid var(--border2);
+    }
+    .ks-btn-outline:hover { background: var(--surface2); border-color: var(--green); color: var(--green); }
+    .ks-btn-danger { background: rgba(255,75,107,0.1); color: var(--red); border: 1px solid rgba(255,75,107,0.2); }
+    .ks-btn-danger:hover { background: var(--red); color: var(--text); }
+    .ks-btn-ghost { background: transparent; color: var(--text2); }
+    .ks-btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    .ks-btn-sm { padding: 8px 16px; font-size: .85rem; border-radius: 10px; }
+    .ks-btn-lg { padding: 16px 32px; font-size: 1.05rem; border-radius: 16px; }
+
+    /* Inputs glassmorphism */
+    .ks-label { display: block; font-size: .85rem; font-weight: 600; color: var(--text2); margin-bottom: 8px; }
+    .ks-input, .ks-select, .ks-textarea {
+        width: 100%; padding: 14px 18px; background: rgba(0,0,0,0.2);
+        border: 1px solid var(--border2); border-radius: 12px; color: var(--text);
+        font-family: inherit; font-size: .95rem; transition: all .3s;
+        backdrop-filter: blur(8px);
+    }
+    .ks-select option { background: #050810; color: var(--text); }
+    .ks-input:focus, .ks-select:focus, .ks-textarea:focus {
+        border-color: var(--green); background: rgba(0,229,122,0.05);
+        box-shadow: 0 0 0 4px var(--green-glow); outline: none;
+    }
+    
+    /* Tables glassmorphic */
+    .ks-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .ks-table th {
+        padding: 16px; background: rgba(255,255,255,0.02);
+        font-size: .8rem; font-weight: 700; text-transform: uppercase;
+        color: var(--text3); border-bottom: 1px solid var(--border2);
+    }
+    .ks-table td {
+        padding: 16px; border-bottom: 1px solid var(--border);
+        font-size: .95rem; font-weight: 500; color: var(--text);
+        transition: background .2s;
+    }
+    .ks-table tbody tr:hover td { background: var(--surface2); }
+    .ks-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Badges */
+    .ks-badge {
+        display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+        border-radius: 99px; font-size: .75rem; font-weight: 800; letter-spacing: .5px;
+        text-transform: uppercase; border: 1px solid;
+    }
+    .ks-badge-green { background: var(--green-bg); color: var(--green); border-color: rgba(0,229,122,0.2); }
+    .ks-badge-red   { background: rgba(255,75,107,0.1); color: var(--red); border-color: rgba(255,75,107,0.2); }
+    .ks-badge-yellow{ background: rgba(245,166,35,0.1); color: var(--yellow); border-color: rgba(245,166,35,0.2); }
+    .ks-badge-blue  { background: rgba(0,182,255,0.1); color: var(--blue); border-color: rgba(0,182,255,0.2); }
+
+    /* Utilities & Layout */
+    .container-fluid { padding: 0 !important; }
+    a { color: inherit; }
+    .reveal { opacity: 0; transform: translateY(24px) scale(0.98); transition: all .6s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.visible { opacity: 1; transform: none; }
+    
+    /* Topbar Icon Button */
+    .ks-top-icon-btn {
+        width: 42px; height: 42px; border-radius: 12px;
+        background: var(--surface); border: 1px solid var(--border); color: var(--text2);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; transition: all .25s; cursor: pointer; text-decoration: none;
+    }
+    .ks-top-icon-btn:hover { background: var(--surface2); color: var(--green); border-color: var(--green); transform: translateY(-2px); }
+
+    .ks-lang-picker {
+        background: var(--surface); border: 1px solid var(--border); color: var(--text);
+        border-radius: 12px; padding: 8px 12px; font-weight: 700; font-family: inherit; font-size: .85rem; cursor: pointer;
+    }
+    .ks-lang-picker:hover { border-color: var(--green); color: var(--green); }
+    
+    .ks-alert {
+        padding: 16px 20px; border-radius: 16px; font-size: .95rem; font-weight: 500;
+        display: flex; align-items: flex-start; gap: 12px; border: 1px solid; margin-bottom: 24px;
+        backdrop-filter: blur(8px);
+    }
+    .ks-alert-green { background: var(--green-bg); border-color: rgba(0,229,122,0.3); color: var(--green); }
+
+    #ks-page-loader {
+        position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 10000; display: none;
+        background: linear-gradient(90deg, var(--green), var(--blue), var(--purple));
+        background-size: 200% 100%; animation: barShimmer 1.5s linear infinite;
+    }
+    @keyframes barShimmer { 0% { background-position: 200% 0; } 100% { background-position: 0 0; } }
+
+    /* Topbar Dropdown */
+    .ks-topbar-dropdown { position: relative; display: inline-block; margin-left: 12px; }
+    .ks-topbar-avatar {
+        width: 42px; height: 42px; border-radius: 50%;
+        background: linear-gradient(135deg, var(--green), var(--blue));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; font-weight: 800; color: rgba(0,0,0,0.8); cursor: pointer;
+        box-shadow: 0 4px 12px var(--green-glow); border: 1px solid rgba(255,255,255,0.3);
+        transition: transform .2s, box-shadow .2s; outline: none;
+    }
+    .ks-topbar-avatar:hover, .ks-topbar-dropdown:focus-within .ks-topbar-avatar {
+        transform: scale(1.05); box-shadow: 0 6px 16px var(--green-glow); border-color: var(--text);
+    }
+    .ks-topbar-dropdown-menu {
+        position: absolute; top: calc(100% + 12px); right: 0;
+        background: rgba(16,25,43,0.95); border: 1px solid var(--border);
+        border-radius: 16px; width: 220px; padding: 12px;
+        box-shadow: var(--shadow-lg); backdrop-filter: var(--glass-blur);
+        opacity: 0; visibility: hidden; transform: translateY(10px);
+        transition: all .25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 300; pointer-events: none;
+    }
+    .ks-topbar-dropdown:hover .ks-topbar-dropdown-menu,
+    .ks-topbar-dropdown:focus-within .ks-topbar-dropdown-menu {
+        opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto;
+    }
+    .ks-topbar-dropdown-menu a {
+        display: flex; align-items: center; gap: 12px;
+        padding: 10px 14px; color: var(--text2); text-decoration: none;
+        font-size: .95rem; font-weight: 700; border-radius: 10px; transition: all .2s;
+    }
+    .ks-topbar-dropdown-menu a:hover { background: rgba(255,255,255,0.05); color: var(--text); transform: translateX(6px); }
+    .dd-divider { height: 1px; background: var(--border); margin: 8px 4px; }
+
+    /* Mobile Responsive Hooks */
+    @media (max-width: 900px) {
+        .ks-sidebar { transform: translateX(-100%); }
+        .ks-sidebar.open { transform: none; }
+        .ks-main { margin-left: 0 !important; }
+        .ks-topbar-brand { width: auto; }
+        .ks-hamburger { display: flex; }
+        .ks-main-inner { padding: 24px 20px 64px; }
+    }
+</style>
+
+    <!-- External Premium Glassmorphism Theme -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+<!-- ── Page loader ── -->
+<div id="ks-page-loader"></div>
+
+<!-- ── Topbar ─────────────────────────────────────────────────────────── -->
+<header class="ks-topbar">
+    {% if current_user.is_authenticated and current_user.role == 'farmer' %}
+    <button class="ks-hamburger" id="hamburgerBtn" aria-label="Toggle sidebar">
+        <i class="fas fa-bars"></i>
+    </button>
+    {% endif %}
+
+    <a href="/" class="ks-topbar-brand">
+        <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+        <span class="brand-name">
+            {%- if lang == 'kn' -%}ಕೃಷಿ ಮಿತ್ರ
+            {%- elif lang == 'hi' -%}कृषि मित्र
+            {%- elif lang == 'ta' -%}கிருஷி மித்ரா
+            {%- elif lang == 'te' -%}కృషి మిత్ర
+            {%- else -%}KrishiMitra
+            {%- endif -%}
+        </span>
+    </a>
+
+    <div class="ks-topbar-right">
+        {% if current_user.is_authenticated %}
+
+            {% if current_user.role == 'admin' %}
+            <a href="/admin/dashboard" class="ks-top-icon-btn" title="Admin Dashboard">
+                <i class="fas fa-chart-line"></i>
+            </a>
+            <a href="/admin/farmers" class="ks-top-icon-btn" title="Farmers">
+                <i class="fas fa-users"></i>
+            </a>
+            {% else %}
+            <a href="/farmer/notifications" class="ks-top-icon-btn" title="Notifications">
+                <i class="fas fa-bell"></i>
+            </a>
+            {% endif %}
+
+            <!-- Language picker -->
+            <select class="ks-lang-picker" onchange="location.href='/set-language/'+this.value" title="Language">
+                <option value="en" {% if lang=='en' %}selected{% endif %}>🌐 EN (English)</option>
+                <option value="hi" {% if lang=='hi' %}selected{% endif %}>🌐 HI (Hindi)</option>
+                <option value="kn" {% if lang=='kn' %}selected{% endif %}>🌐 KN (Kannada)</option>
+                <option value="ta" {% if lang=='ta' %}selected{% endif %}>🌐 TA (Tamil)</option>
+                <option value="te" {% if lang=='te' %}selected{% endif %}>🌐 TE (Telugu)</option>
+            </select>
+
+            <!-- User avatar dropdown -->
+            <div class="ks-topbar-dropdown">
+                <div class="ks-topbar-avatar" tabindex="0">
+                    {{ current_user.username[0].upper() }}
+                </div>
+                <div class="ks-topbar-dropdown-menu">
+                    <a href="{% if current_user.role == 'admin' %}/admin/dashboard{% else %}/farmer/dashboard{% endif %}">
+                        <i class="fas fa-home" style="color:var(--green);width:16px"></i>
+                        Dashboard
+                    </a>
+                    {% if current_user.role == 'farmer' %}
+                    <a href="/farmer/settings">
+                        <i class="fas fa-cog" style="color:var(--text3);width:16px"></i>
+                        Settings
+                    </a>
+                    {% endif %}
+                    <div class="dd-divider"></div>
+                    <a href="/logout" style="color:var(--red)!important">
+                        <i class="fas fa-sign-out-alt" style="width:16px"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+
+        {% else %}
+            <!-- Language picker (public pages) -->
+            <select class="ks-lang-picker" onchange="location.href='/set-language/'+this.value">
+                <option value="en" {% if lang=='en' %}selected{% endif %}>🌐 EN (English)</option>
+                <option value="hi" {% if lang=='hi' %}selected{% endif %}>🌐 HI (Hindi)</option>
+                <option value="kn" {% if lang=='kn' %}selected{% endif %}>🌐 KN (Kannada)</option>
+                <option value="ta" {% if lang=='ta' %}selected{% endif %}>🌐 TA (Tamil)</option>
+                <option value="te" {% if lang=='te' %}selected{% endif %}>🌐 TE (Telugu)</option>
+            </select>
+            <a href="/login"    class="ks-btn ks-btn-outline ks-btn-sm"><i class="fas fa-sign-in-alt"></i> {{ t('login') }}</a>
+            <a href="/register" class="ks-btn ks-btn-green ks-btn-sm"><i class="fas fa-user-plus"></i> {{ t('register') }}</a>
+        {% endif %}
+    </div>
+</header>
+
+<!-- ── Overlay (mobile) ─────────────────────────────────────────────── -->
+<div class="ks-overlay" id="sidebarOverlay"></div>
+
+{% if current_user.is_authenticated and current_user.role == 'farmer' %}
+<!-- ── Sidebar ────────────────────────────────────────────────────────── -->
+<aside class="ks-sidebar" id="ksSidebar">
+    <div class="ks-sidebar-inner">
+
+
+
+        <div class="ks-sidebar-label">Main Menu</div>
+
+        <a class="ks-nav-link {% if request.path == '/farmer/dashboard' %}active{% endif %}" href="/farmer/dashboard">
+            <span class="nav-icon"><i class="fas fa-home"></i></span>
+            {{ t('dashboard') }}
+        </a>
+        <a class="ks-nav-link {% if request.path == '/farmer/crops' %}active{% endif %}" href="/farmer/crops">
+            <span class="nav-icon"><i class="fas fa-seedling"></i></span>
+            {{ t('my_crops') }}
+        </a>
+        <a class="ks-nav-link {% if '/farmer/chatbot' in request.path %}active{% endif %}" href="/farmer/chatbot">
+            <span class="nav-icon"><i class="fas fa-comments"></i></span>
+            {{ t('ai_assistant') }}
+        </a>
+        <a class="ks-nav-link {% if '/farmer/weather' in request.path %}active{% endif %}" href="/farmer/weather">
+            <span class="nav-icon"><i class="fas fa-cloud-sun"></i></span>
+            {{ t('weather') }}
+        </a>
+
+        <div class="ks-sidebar-label">Tools</div>
+
+        <a class="ks-nav-link {% if '/farmer/disease-detection' in request.path %}active{% endif %}" href="/farmer/disease-detection">
+            <span class="nav-icon"><i class="fas fa-microscope"></i></span>
+            {{ t('disease_detection') }}
+        </a>
+        <a class="ks-nav-link {% if '/farmer/crop-plan' in request.path %}active{% endif %}" href="/farmer/crop-plan">
+            <span class="nav-icon"><i class="fas fa-brain"></i></span>
+            {{ t('crop_plan') }}
+        </a>
+
+
+        <div class="ks-sidebar-label">Market &amp; Schemes</div>
+
+        <a class="ks-nav-link {% if '/farmer/notifications' in request.path %}active{% endif %}" href="/farmer/notifications">
+            <span class="nav-icon"><i class="fas fa-bell"></i></span>
+            {{ t('smart_alerts') }}
+        </a>
+        <a class="ks-nav-link {% if '/farmer/market-prices' in request.path %}active{% endif %}" href="/farmer/market-prices">
+            <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
+            {{ t('prices') }}
+        </a>
+        <a class="ks-nav-link {% if '/farmer/government-schemes' in request.path %}active{% endif %}" href="/farmer/government-schemes">
+            <span class="nav-icon"><i class="fas fa-landmark"></i></span>
+            {{ t('govt_schemes') }}
+        </a>
+
+        <div class="ks-sidebar-label">Account</div>
+
+        <a class="ks-nav-link {% if '/farmer/settings' in request.path %}active{% endif %}" href="/farmer/settings">
+            <span class="nav-icon"><i class="fas fa-cog"></i></span>
+            {{ t('settings') }}
+        </a>
+        <a class="ks-nav-link" href="/logout" style="color:#f87171!important">
+            <span class="nav-icon" style="background:rgba(239,68,68,.12);color:#f87171"><i class="fas fa-sign-out-alt"></i></span>
+            {{ t('logout') }}
+        </a>
+
+    </div>
+</aside>
+{% endif %}
+
+<!-- ── Main ───────────────────────────────────────────────────────────── -->
+<main class="ks-main {% if not (current_user.is_authenticated and current_user.role == 'farmer') %}no-sidebar{% endif %}" id="ksMain">
+    <div class="ks-main-inner">
+
+        <!-- Flash messages as hidden divs, consumed by JS toast system -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div hidden data-ks-toast="{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<!-- ── Toast stack ────────────────────────────────────────────────────── -->
+<div id="ks-toast-stack"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// ── Toast system ──────────────────────────────────────────────────────
+const iconMap = {
+    success: { icon:'fas fa-check-circle', color:'var(--green)' },
+    danger:  { icon:'fas fa-exclamation-circle', color:'var(--red)' },
+    warning: { icon:'fas fa-exclamation-triangle', color:'var(--yellow)' },
+    info:    { icon:'fas fa-info-circle', color:'var(--blue)' },
+    error:   { icon:'fas fa-exclamation-circle', color:'var(--red)' },
+};
+
+function showToast(msg, type = 'info', duration = 4500) {
+    const stack = document.getElementById('ks-toast-stack');
+    const m = iconMap[type] || iconMap.info;
+    const el = document.createElement('div');
+    el.className = `ks-toast t-${type}`;
+    el.innerHTML = `<i class="${m.icon}" style="color:${m.color};font-size:1rem;flex-shrink:0"></i>
+        <span style="flex:1;line-height:1.5">${msg}</span>
+        <button class="ks-toast-close" onclick="this.closest('.ks-toast').remove()">×</button>`;
+    stack.appendChild(el);
+    setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(30px)';
+        el.style.transition = 'all .3s';
+        setTimeout(() => el.remove(), 300);
+    }, duration);
+}
+
+// Render server flash messages
+document.querySelectorAll('[data-ks-toast]').forEach(el => {
+    showToast(el.textContent.trim(), el.dataset.ksToast || 'info');
+    el.remove();
+});
+
+// ── Sidebar toggle (mobile) ───────────────────────────────────────────
+const sidebar  = document.getElementById('ksSidebar');
+const overlay  = document.getElementById('sidebarOverlay');
+const hamBtn   = document.getElementById('hamburgerBtn');
+
+function openSidebar()  { sidebar?.classList.add('open'); overlay?.classList.add('active'); }
+function closeSidebar() { sidebar?.classList.remove('open'); overlay?.classList.remove('active'); }
+
+hamBtn?.addEventListener('click', () => sidebar?.classList.contains('open') ? closeSidebar() : openSidebar());
+overlay?.addEventListener('click', closeSidebar);
+
+// ── Active sidebar link ───────────────────────────────────────────────
+document.querySelectorAll('.ks-nav-link').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && href !== '/' && window.location.pathname.startsWith(href)) {
+        link.classList.add('active');
+    }
+});
+
+// ── Page loader ───────────────────────────────────────────────────────
+const pageLoader = document.getElementById('ks-page-loader');
+document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([href^="mailto"]):not([href^="tel"]):not([href^="javascript"]):not([href^="/set-language"])').forEach(a => {
+    a.addEventListener('click', function(e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (pageLoader) {
+            pageLoader.style.display = 'block';
+            pageLoader.style.width = '0';
+        }
+    });
+});
+
+// ── Scroll reveal ─────────────────────────────────────────────────────
+const revealObs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+            setTimeout(() => e.target.classList.add('visible'), e.target.dataset.delay || 0);
+            revealObs.unobserve(e.target);
+        }
+    });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.dataset.delay = i * 50;
+    revealObs.observe(el);
+});
+</script>
+
+{% if 'serviceWorker' in ['serviceWorker'] %}
+<script>
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+}
+</script>
+{% endif %}
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

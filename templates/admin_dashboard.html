@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Smart Agriculture Dashboard{% endblock %}
+{% block content %}
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f5f7fa}
+.dashboard-container{display:grid;grid-template-columns:280px 1fr;gap:20px;padding:20px;min-height:100vh}
+.weather-sidebar{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-radius:20px;padding:30px;box-shadow:0 4px 15px rgba(0,0,0,0.1)}
+.weather-icon{font-size:4rem;color:#2e7d32;margin:20px 0}
+.temp{font-size:3.5rem;font-weight:bold;color:#1b5e20}
+.weather-detail{margin:15px 0;padding:10px;background:rgba(255,255,255,0.5);border-radius:10px}
+.main-content{display:flex;flex-direction:column;gap:20px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.kpi-card{background:white;border-radius:15px;padding:25px;box-shadow:0 2px 10px rgba(0,0,0,0.08);transition:all 0.3s}
+.kpi-card:hover{transform:translateY(-5px);box-shadow:0 5px 20px rgba(0,0,0,0.15)}
+.kpi-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:15px}
+.kpi-value{font-size:2rem;font-weight:bold;color:#2c3e50;margin:10px 0}
+.kpi-change{font-size:0.9rem;padding:5px 10px;border-radius:20px;display:inline-block}
+.change-up{background:#e8f5e9;color:#2e7d32}
+.change-down{background:#ffebee;color:#c62828}
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.chart-card{background:white;border-radius:15px;padding:25px;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.chart-title{font-size:1.2rem;font-weight:600;color:#2c3e50;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.bottom-row{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.utilization-bar{height:40px;background:#e0e0e0;border-radius:20px;overflow:hidden;position:relative}
+.utilization-fill{height:100%;background:linear-gradient(90deg,#66bb6a,#43a047);display:flex;align-items:center;padding:0 15px;color:white;font-weight:bold}
+@media(max-width:1200px){.dashboard-container{grid-template-columns:1fr}.kpi-row{grid-template-columns:repeat(2,1fr)}.chart-row,.bottom-row{grid-template-columns:1fr}}
+</style>
+
+<div class="dashboard-container">
+    <aside class="weather-sidebar">
+        <div class="text-center">
+            <i class="fas fa-cloud-sun weather-icon"></i>
+            <div class="temp">24°C</div>
+            <h5 style="color:#2e7d32;margin:10px 0">Mostly Cloudy</h5>
+            <p style="color:#558b2f;font-size:0.9rem">{{ now.strftime('%A, %d %B') }}</p>
+        </div>
+        <div class="weather-detail">
+            <i class="fas fa-tint" style="color:#1976d2"></i> Rain Probability: <strong>45%</strong>
+        </div>
+        <div class="weather-detail">
+            <i class="fas fa-wind" style="color:#00796b"></i> Wind: <strong>12 km/h</strong>
+        </div>
+        <div class="weather-detail">
+            <i class="fas fa-water" style="color:#0288d1"></i> Humidity: <strong>68%</strong>
+        </div>
+        <div class="weather-detail">
+            <i class="fas fa-sun" style="color:#f57c00"></i> UV Index: <strong>6 (High)</strong>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#fff3e0;color:#f57c00">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div style="color:#757575;font-size:0.9rem">Suspicious Users</div>
+                <div class="kpi-value">{{ total_farmers }}</div>
+                <span class="kpi-change change-up"><i class="fas fa-arrow-up"></i> 12% MoM</span>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#e3f2fd;color:#1976d2">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <div style="color:#757575;font-size:0.9rem">Area of Doubt</div>
+                <div class="kpi-value">{{ total_crops }}</div>
+                <span class="kpi-change change-down"><i class="fas fa-arrow-down"></i> 5% MoM</span>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#fce4ec;color:#c2185b">
+                    <i class="fas fa-user-times"></i>
+                </div>
+                <div style="color:#757575;font-size:0.9rem">Poor Managers</div>
+                <div class="kpi-value">{{ total_advisories }}</div>
+                <span class="kpi-change change-up"><i class="fas fa-arrow-up"></i> 8% MoM</span>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#e8f5e9;color:#388e3c">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <div style="color:#757575;font-size:0.9rem">Not Planted</div>
+                <div class="kpi-value">{{ total_detections }}</div>
+                <span class="kpi-change change-down"><i class="fas fa-arrow-down"></i> 3% MoM</span>
+            </div>
+        </div>
+
+        <div class="chart-row">
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-chart-line" style="color:#43a047"></i>
+                    AI Doubt Category Statistics
+                </div>
+                <canvas id="lineChart" height="80"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-chart-pie" style="color:#43a047"></i>
+                    Area of Doubt Distribution
+                </div>
+                <canvas id="donutChart"></canvas>
+                <div class="text-center mt-3">
+                    <strong style="font-size:1.5rem;color:#2e7d32">2,450</strong>
+                    <div style="color:#757575;font-size:0.9rem">Total Hectares</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-row">
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-cloud-rain" style="color:#1976d2"></i>
+                    Weather Trends (Last 20 Days)
+                </div>
+                <canvas id="weatherChart" height="80"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-chart-bar" style="color:#43a047"></i>
+                    Farmland Utilization
+                </div>
+                <div style="margin-top:30px">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+                        <span style="color:#757575">Current Usage</span>
+                        <strong style="color:#2e7d32">70%</strong>
+                    </div>
+                    <div class="utilization-bar">
+                        <div class="utilization-fill" style="width:70%">70% Utilized</div>
+                    </div>
+                    <div style="margin-top:20px;padding:15px;background:#f5f5f5;border-radius:10px">
+                        <div style="display:flex;justify-content:space-between;margin:10px 0">
+                            <span><i class="fas fa-circle" style="color:#66bb6a"></i> Planted</span>
+                            <strong>1,715 ha</strong>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin:10px 0">
+                            <span><i class="fas fa-circle" style="color:#e0e0e0"></i> Fallow</span>
+                            <strong>735 ha</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                <i class="fas fa-users" style="color:#43a047"></i>
+                Recently Registered Farmers
+            </div>
+            <table class="table table-hover">
+                <thead style="background:#f5f5f5">
+                    <tr>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Land Size</th>
+                        <th>Soil Type</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for farmer in recent_farmers %}
+                    <tr>
+                        <td><strong>{{ farmer.full_name }}</strong></td>
+                        <td><i class="fas fa-map-marker-alt" style="color:#43a047"></i> {{ farmer.location or 'Not specified' }}</td>
+                        <td><span class="badge bg-success">{{ farmer.land_size or 0 }} acres</span></td>
+                        <td><span class="badge" style="background:#e8f5e9;color:#2e7d32">{{ farmer.soil_type or 'Not set' }}</span></td>
+                        <td><span class="badge bg-success">Active</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const lineCtx=document.getElementById('lineChart').getContext('2d');
+new Chart(lineCtx,{type:'line',data:{labels:['2019','2020','2021','2022','2023','2024'],datasets:[{label:'Issues Detected',data:[120,180,250,320,280,350],borderColor:'#43a047',backgroundColor:'rgba(67,160,71,0.1)',tension:0.4,fill:true,pointRadius:6,pointHoverRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f0f0f0'}},x:{grid:{display:false}}}}});
+
+const donutCtx=document.getElementById('donutChart').getContext('2d');
+new Chart(donutCtx,{type:'doughnut',data:{labels:['Verified','Under Review','Flagged'],datasets:[{data:[1500,650,300],backgroundColor:['#66bb6a','#ffa726','#ef5350'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'}},cutout:'70%'}});
+
+const weatherCtx=document.getElementById('weatherChart').getContext('2d');
+new Chart(weatherCtx,{type:'line',data:{labels:Array.from({length:20},(_,i)=>`Day ${i+1}`),datasets:[{label:'Temperature (°C)',data:[22,24,23,25,26,24,23,22,24,25,27,26,25,24,23,25,26,24,23,24],borderColor:'#f57c00',backgroundColor:'rgba(245,124,0,0.1)',yAxisID:'y',tension:0.4},{label:'Rainfall (mm)',data:[0,5,12,8,0,15,20,10,5,0,8,12,15,10,5,8,12,10,5,0],borderColor:'#1976d2',backgroundColor:'rgba(25,118,210,0.1)',yAxisID:'y1',tension:0.4}]},options:{responsive:true,interaction:{mode:'index',intersect:false},scales:{y:{type:'linear',position:'left',title:{display:true,text:'Temperature (°C)'}},y1:{type:'linear',position:'right',title:{display:true,text:'Rainfall (mm)'},grid:{drawOnChartArea:false}}}}});
+</script>
+{% endblock %}

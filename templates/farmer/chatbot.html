@@ -1,0 +1,740 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant – KrishiMitra{% endblock %}
+
+{% block head_extra %}
+<style>
+/* ── Full-height layout ── */
+.ks-main-inner {
+    padding: 0 !important;
+    max-width: 100% !important;
+    height: calc(100vh - var(--topbar-h));
+    display: flex;
+    flex-direction: column;
+}
+
+/* ════════════════════════════════
+   PAGE SHELL
+════════════════════════════════ */
+.cb-page {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+    position: relative;
+}
+
+/* ════════════════════════════════
+   HISTORY DRAWER (slide from right, fixed)
+════════════════════════════════ */
+.cb-drawer {
+    position: fixed;
+    top: var(--topbar-h); right: -360px;
+    width: 340px;
+    height: calc(100vh - var(--topbar-h));
+    background: #fff;
+    border-left: 1px solid #e5e7eb;
+    box-shadow: -4px 0 24px rgba(0,0,0,.1);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    transition: right .28s cubic-bezier(.4,0,.2,1);
+}
+.cb-drawer.open { right: 0; }
+
+.cb-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid #f3f4f6;
+    background: #f9fafb;
+    flex-shrink: 0;
+}
+.cb-drawer-title {
+    font-size: .95rem;
+    font-weight: 700;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cb-drawer-close {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    border: none; background: transparent; color: #6b7280;
+    cursor: pointer; font-size: .9rem; transition: all .18s;
+}
+.cb-drawer-close:hover { background: #fee2e2; color: #ef4444; }
+
+.cb-drawer-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.cb-drawer-list::-webkit-scrollbar { width: 4px; }
+.cb-drawer-list::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 99px; }
+
+.cb-hist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #f3f4f6;
+    background: #fff;
+    transition: background .18s;
+    cursor: default;
+}
+.cb-hist-item:hover { background: #f9fafb; border-color: #e5e7eb; }
+
+.cb-hist-content { flex: 1; min-width: 0; }
+.cb-hist-q {
+    font-size: .85rem;
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+}
+.cb-hist-a {
+    font-size: .78rem;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cb-hist-time {
+    font-size: .7rem;
+    color: #9ca3af;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.cb-hist-del {
+    width: 26px; height: 26px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #fecaca;
+    background: #fff; color: #ef4444;
+    cursor: pointer; font-size: .72rem;
+    flex-shrink: 0;
+    transition: all .18s;
+    align-self: flex-start;
+}
+.cb-hist-del:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+.cb-drawer-empty {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px; color: #9ca3af; text-align: center; padding: 24px;
+}
+.cb-drawer-empty i { font-size: 2rem; }
+.cb-drawer-empty p { font-size: .85rem; margin: 0; }
+
+/* Overlay when drawer open */
+.cb-overlay {
+    display: none;
+    position: fixed;
+    top: var(--topbar-h); left: 0; right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,.2);
+    z-index: 499;
+}
+.cb-overlay.active { display: block; }
+
+/* ════════════════════════════════
+   MAIN CHAT COLUMN
+════════════════════════════════ */
+.cb-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ── Top bar ── */
+.cb-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    height: 56px;
+    background: #16a34a;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+.cb-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.cb-brand-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; color: #fff;
+}
+.cb-brand-name {
+    font-size: 1rem; font-weight: 800; color: #fff; line-height: 1.2;
+}
+.cb-brand-sub { font-size: .72rem; color: rgba(255,255,255,.7); font-weight: 400; }
+
+.cb-topbar-right {
+    display: flex; align-items: center; gap: 8px;
+}
+
+.cb-lang-sel {
+    padding: 6px 10px;
+    border: 1.5px solid rgba(255,255,255,.35);
+    border-radius: 8px;
+    font-size: .82rem; font-weight: 600;
+    color: #fff; background: rgba(255,255,255,.12);
+    cursor: pointer; outline: none; font-family: inherit;
+    transition: background .18s;
+}
+.cb-lang-sel option { background: #15803d; color: #fff; }
+.cb-lang-sel:hover { background: rgba(255,255,255,.22); }
+
+.cb-top-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 8px;
+    font-size: .82rem; font-weight: 700;
+    background: rgba(255,255,255,.15);
+    border: 1.5px solid rgba(255,255,255,.35);
+    color: #fff; cursor: pointer; font-family: inherit;
+    transition: background .18s; white-space: nowrap;
+}
+.cb-top-btn:hover { background: rgba(255,255,255,.28); }
+.cb-top-btn.history-btn { background: rgba(255,255,255,.1); }
+.cb-top-btn.history-btn:hover { background: rgba(255,255,255,.22); }
+
+/* ── Messages ── */
+.cb-msgs {
+    flex: 1;
+    overflow-y: auto;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+}
+.cb-msgs::-webkit-scrollbar { width: 4px; }
+.cb-msgs::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
+
+/* Empty state */
+.cb-empty {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px; text-align: center; padding: 48px 32px;
+}
+.cb-empty-icon {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: #f0fdf4; border: 1px solid #bbf7d0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    animation: floatUp 3s ease-in-out infinite;
+}
+@keyframes floatUp {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+.cb-empty h3 { font-size: 1.2rem; font-weight: 700; color: #111827; margin: 0; }
+.cb-empty p  { font-size: .9rem; color: #6b7280; margin: 0; max-width: 300px; line-height: 1.6; }
+
+/* ── Message rows ── */
+.cb-row {
+    display: flex;
+    padding: 16px 22px;
+    gap: 12px;
+    align-items: flex-start;
+    border-bottom: 1px solid #f3f4f6;
+    animation: msgIn .2s ease;
+}
+@keyframes msgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* User row */
+.cb-row.cb-user {
+    flex-direction: row-reverse;
+    background: #fff;
+}
+.cb-row.cb-ai {
+    background: #f9fafb;
+}
+
+/* Avatar */
+.cb-av {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .82rem; font-weight: 700; flex-shrink: 0;
+}
+.cb-av.ai  { background: #16a34a; color: #fff; }
+.cb-av.usr { background: #818cf8; color: #fff; }
+
+/* Content area */
+.cb-body { flex: 1; min-width: 0; }
+
+/* User bubble */
+.cb-user-bubble {
+    display: inline-block;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 18px 18px 4px 18px;
+    padding: 10px 16px;
+    font-size: .93rem; line-height: 1.65; color: #111827;
+    word-break: break-word; max-width: 75%;
+    float: right;
+}
+
+/* AI text */
+.cb-ai-text {
+    font-size: .93rem; line-height: 1.7; color: #111827;
+    white-space: pre-wrap; word-break: break-word;
+    padding-top: 1px;
+}
+.cb-ai-name {
+    font-size: .75rem; font-weight: 700; color: #16a34a;
+    text-transform: uppercase; letter-spacing: .6px;
+    margin-bottom: 6px;
+}
+
+/* Listen button */
+.cb-listen {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 10px; padding: 4px 12px; border-radius: 99px;
+    font-size: .78rem; font-weight: 600;
+    border: 1px solid #d1d5db; background: #fff; color: #6b7280;
+    cursor: pointer; font-family: inherit; transition: all .18s;
+}
+.cb-listen:hover { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+
+/* Typing */
+.cb-typing { display: none; }
+.cb-dots { display: flex; align-items: center; gap: 5px; padding-top: 6px; }
+.cb-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #d1d5db;
+    animation: dotJump 1.3s ease-in-out infinite;
+}
+.cb-dot:nth-child(2) { animation-delay: .15s; }
+.cb-dot:nth-child(3) { animation-delay: .3s; }
+@keyframes dotJump {
+    0%,80%,100% { transform: translateY(0); opacity:.5; }
+    40%          { transform: translateY(-6px); opacity:1; }
+}
+
+/* ── Footer ── */
+.cb-footer {
+    flex-shrink: 0;
+    padding: 12px 22px 16px;
+    background: #fff;
+    border-top: 2px solid #16a34a;
+}
+
+/* Quick prompts */
+.cb-chips {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 10px;
+}
+.cb-chip {
+    padding: 5px 12px; border-radius: 99px;
+    font-size: .78rem; font-weight: 500;
+    border: 1px solid #e5e7eb; background: #fff; color: #374151;
+    cursor: pointer; font-family: inherit; transition: all .18s;
+    white-space: nowrap;
+}
+.cb-chip:hover { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+
+/* Input bar */
+.cb-input-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: #f9fafb;
+    border: 2px solid #16a34a;
+    border-radius: 14px;
+    padding: 7px 10px;
+    transition: box-shadow .2s, background .2s;
+}
+.cb-input-bar:focus-within {
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(22,163,74,.12);
+}
+
+.cb-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem; cursor: pointer; border: none;
+    background: transparent; color: #9ca3af;
+    flex-shrink: 0; transition: all .18s;
+}
+.cb-icon:hover { background: #f0fdf4; color: #16a34a; }
+.cb-icon.active { color: #ef4444; animation: micPulse 1s ease-in-out infinite; }
+@keyframes micPulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.cb-textarea {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: .93rem; font-family: inherit; color: #111827;
+    resize: none; min-height: 22px; max-height: 130px; line-height: 1.5;
+}
+.cb-textarea::placeholder { color: #9ca3af; }
+
+.cb-send {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem; cursor: pointer; border: none;
+    background: #16a34a; color: #fff; transition: all .2s;
+}
+.cb-send:hover { background: #15803d; transform: scale(1.06); }
+.cb-send:disabled { background: #d1d5db; cursor: not-allowed; transform: none; }
+
+.cb-hint {
+    font-size: .72rem; color: #9ca3af; text-align: center; margin-top: 8px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cb-page">
+
+    <!-- ══ HISTORY DRAWER ══ -->
+    <div class="cb-overlay" id="cbOverlay"></div>
+    <div class="cb-drawer" id="cbDrawer">
+        <div class="cb-drawer-head">
+            <div class="cb-drawer-title">
+                <i class="fas fa-history" style="color:#16a34a"></i>
+                {{ t('recent_convos') }}
+            </div>
+            <button type="button" class="cb-drawer-close" onclick="closeDrawer()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="cb-drawer-list" id="histList">
+            {% if recent_chats %}
+                {% for chat in recent_chats %}
+                <div class="cb-hist-item" id="hist-{{ chat.id }}">
+                    <div class="cb-hist-content">
+                        <div class="cb-hist-q">{{ chat.message }}</div>
+                        <div class="cb-hist-a">{{ chat.response[:80] }}…</div>
+                        <div class="cb-hist-time" style="margin-top:4px">
+                            <i class="fas fa-clock" style="font-size:.65rem"></i>
+                            {{ chat.created_at.strftime('%d %b, %I:%M %p') if chat.created_at else '' }}
+                        </div>
+                    </div>
+                    <button class="cb-hist-del" onclick="deleteMsgFromHistory({{ chat.id }})" title="Delete">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="cb-drawer-empty">
+                    <i class="fas fa-comment-slash"></i>
+                    <p>No chat history yet.<br>Start a conversation!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ══ MAIN COLUMN ══ -->
+    <div class="cb-main">
+
+        <!-- Top bar -->
+        <div class="cb-topbar">
+            <div class="cb-brand">
+                <div class="cb-brand-icon"><i class="fas fa-seedling"></i></div>
+                <div>
+                    <div class="cb-brand-name">KrishiMitra AI</div>
+                    <div class="cb-brand-sub">{{ t('chatbot_welcome_sub') }}</div>
+                </div>
+            </div>
+            <div class="cb-topbar-right">
+                <select id="langSel" class="cb-lang-sel" onchange="currentLang=this.value; if(recognition) recognition.lang=(langMap[this.value]||'en-IN');">
+                    <option value="en" {% if lang=='en' %}selected{% endif %}>🌐 English</option>
+                    <option value="hi" {% if lang=='hi' %}selected{% endif %}>🌐 हिंदी</option>
+                    <option value="kn" {% if lang=='kn' %}selected{% endif %}>🌐 ಕನ್ನಡ</option>
+                    <option value="ta" {% if lang=='ta' %}selected{% endif %}>🌐 தமிழ்</option>
+                    <option value="te" {% if lang=='te' %}selected{% endif %}>🌐 తెలుగు</option>
+                </select>
+                <button type="button" class="cb-top-btn" onclick="newChat()">
+                    <i class="fas fa-plus"></i> {{ t('new_chat') }}
+                </button>
+                <button type="button" class="cb-top-btn history-btn" onclick="openDrawer()">
+                    <i class="fas fa-history"></i> {{ t('history') }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="cb-msgs" id="cbMsgs">
+
+            <!-- Always show fresh welcome state on page load -->
+            <div class="cb-empty" id="cbEmpty">
+                <div class="cb-empty-icon">🌿</div>
+                <h3>{{ t('chatbot_greeting') or 'How can I help you today?' }}</h3>
+                <p>{{ t('chatbot_welcome_sub') }}</p>
+            </div>
+
+            <!-- Typing indicator -->
+            <div class="cb-row cb-ai cb-typing" id="cbTyping">
+                <div class="cb-av ai"><i class="fas fa-seedling"></i></div>
+                <div class="cb-body">
+                    <div class="cb-ai-name"><i class="fas fa-seedling"></i> KrishiMitra AI</div>
+                    <div class="cb-dots">
+                        <div class="cb-dot"></div>
+                        <div class="cb-dot"></div>
+                        <div class="cb-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="cb-footer">
+            <div class="cb-chips" id="cbChips">
+                <button class="cb-chip" onclick="ask('{{ t('chip_crop_planning') }}')">🌾 {{ t('chip_crop_planning') }}</button>
+                <button class="cb-chip" onclick="ask('{{ t('chip_disease_help') }}')">🍃 {{ t('chip_disease_help') }}</button>
+                <button class="cb-chip" onclick="ask('{{ t('chip_yield_tips') }}')">📈 {{ t('chip_yield_tips') }}</button>
+                <button class="cb-chip" onclick="ask('{{ t('govt_schemes') }}')">🏛️ {{ t('govt_schemes') }}</button>
+                <button class="cb-chip" onclick="ask('{{ t('mandi_prices') }}')">💰 {{ t('mandi_prices') }}</button>
+                <button class="cb-chip" onclick="ask('{{ t('weather') }}')">☁️ {{ t('weather') }}</button>
+            </div>
+            <div class="cb-input-bar">
+                <button class="cb-icon" id="micBtn" title="Voice input" onclick="toggleMic()">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <textarea class="cb-textarea" id="cbInput" rows="1"
+                          placeholder="{{ t('ask_placeholder') }}"></textarea>
+                <button class="cb-icon" id="speakBtn" title="Read last response" onclick="speakLast()">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <button class="cb-send" id="sendBtn" onclick="sendMsg()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="cb-hint">{{ t('online_ready') }}</div>
+        </div>
+
+    </div><!-- /cb-main -->
+</div><!-- /cb-page -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ── Elements ── */
+const msgsEl     = document.getElementById('cbMsgs');
+const typingEl   = document.getElementById('cbTyping');
+const inputEl    = document.getElementById('cbInput');
+const sendBtn    = document.getElementById('sendBtn');
+const micBtn     = document.getElementById('micBtn');
+const langSel    = document.getElementById('langSel');
+const chipsEl    = document.getElementById('cbChips');
+const cbDrawerEl = document.getElementById('cbDrawer');
+const cbOverlayEl= document.getElementById('cbOverlay');
+const histList   = document.getElementById('histList');
+
+const langMap   = { en:'en-IN', hi:'hi-IN', kn:'kn-IN', ta:'ta-IN', te:'te-IN' };
+let currentLang = '{{ lang }}';
+let lastResp    = '';
+let isListening = false;
+let recognition = null;
+if (langSel) langSel.value = '{{ lang }}'; // ensure selector matches session lang
+
+/* Auto-grow textarea */
+if (inputEl) inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + 'px';
+});
+
+/* ── History Drawer ── */
+function openDrawer() {
+    if (cbDrawerEl) cbDrawerEl.classList.add('open');
+    if (cbOverlayEl) cbOverlayEl.classList.add('active');
+}
+function closeDrawer() {
+    if (cbDrawerEl) cbDrawerEl.classList.remove('open');
+    if (cbOverlayEl) cbOverlayEl.classList.remove('active');
+}
+if (cbOverlayEl) cbOverlayEl.addEventListener('click', closeDrawer);
+
+/* Delete from history panel */
+function deleteMsgFromHistory(chatId) {
+    fetch(`/farmer/chatbot/delete/${chatId}`, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                const item = document.getElementById('hist-' + chatId);
+                if (item) item.remove();
+                if (histList && !histList.querySelector('.cb-hist-item')) {
+                    histList.innerHTML = `<div class="cb-drawer-empty"><i class="fas fa-comment-slash"></i><p>No chat history yet.</p></div>`;
+                }
+            }
+        });
+}
+
+/* ── New Chat ── */
+function newChat() {
+    if (!msgsEl) return;
+    // Remove all chat rows (keep typing indicator)
+    msgsEl.querySelectorAll('.cb-row:not(#cbTyping)').forEach(r => r.remove());
+    // Restore welcome state
+    if (!document.getElementById('cbEmpty')) {
+        const e = document.createElement('div');
+        e.className = 'cb-empty'; e.id = 'cbEmpty';
+        e.innerHTML = `<div class="cb-empty-icon">🌿</div><h3>{{ t('chatbot_greeting') or 'How can I help you today?' }}</h3><p>{{ t('chatbot_welcome_sub') }}</p>`;
+        msgsEl.insertBefore(e, typingEl);
+    }
+    // Reset chips & focus
+    if (chipsEl) chipsEl.style.display = 'flex';
+    if (inputEl) { inputEl.value = ''; inputEl.style.height = 'auto'; inputEl.focus(); }
+}
+
+/* ── Speech Recognition ── */
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = langMap[currentLang] || 'en-IN';
+    recognition.onstart = () => { isListening = true; micBtn.classList.add('active'); micBtn.innerHTML = '<i class="fas fa-stop"></i>'; };
+    recognition.onend   = () => { isListening = false; micBtn.classList.remove('active'); micBtn.innerHTML = '<i class="fas fa-microphone"></i>'; };
+    recognition.onresult = e => { inputEl.value = e.results[0][0].transcript; sendMsg(); };
+    recognition.onerror  = () => recognition.onend();
+} else { if (micBtn) micBtn.style.display = 'none'; }
+function toggleMic() { isListening ? recognition.stop() : recognition.start(); }
+
+/* ── TTS ── */
+const tts = window.speechSynthesis;
+function speakText(text) {
+    if (tts.speaking) { tts.cancel(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = langMap[currentLang] || 'en-IN';
+    u.rate = 0.92;
+    tts.speak(u);
+}
+function speakLast() { if (lastResp) speakText(lastResp); }
+
+/* ── Scroll ── */
+const scrollBot = () => { if (msgsEl) msgsEl.scrollTo({ top: msgsEl.scrollHeight, behavior: 'smooth' }); };
+
+/* ── Append rows ── */
+function addUserRow(text, chatId) {
+    const emptyEl = document.getElementById('cbEmpty');
+    if (emptyEl) emptyEl.remove();
+    const row = document.createElement('div');
+    row.className = 'cb-row cb-user';
+    if (chatId) row.dataset.cid = chatId;
+    row.innerHTML = `
+        <div class="cb-av usr"><i class="fas fa-user"></i></div>
+        <div class="cb-body" style="text-align:right">
+            <div class="cb-user-bubble">${esc(text)}</div>
+        </div>`;
+    msgsEl.insertBefore(row, typingEl);
+    scrollBot();
+}
+
+function addAIRow(text) {
+    lastResp = text;
+    const row = document.createElement('div');
+    row.className = 'cb-row cb-ai';
+
+    const av = document.createElement('div');
+    av.className = 'cb-av ai';
+    av.innerHTML = '<i class="fas fa-seedling"></i>';
+
+    const body = document.createElement('div');
+    body.className = 'cb-body';
+
+    const name = document.createElement('div');
+    name.className = 'cb-ai-name';
+    name.innerHTML = '<i class="fas fa-seedling"></i> KrishiMitra AI';
+
+    const txt = document.createElement('div');
+    txt.className = 'cb-ai-text';
+    txt.textContent = text;
+
+    const listenBtn = document.createElement('button');
+    listenBtn.className = 'cb-listen';
+    listenBtn.innerHTML = '<i class="fas fa-volume-up"></i> {{ t("ra_listen") }}';
+    listenBtn.onclick = () => speakText(text);
+
+    body.appendChild(name);
+    body.appendChild(txt);
+    body.appendChild(listenBtn);
+    row.appendChild(av);
+    row.appendChild(body);
+    msgsEl.insertBefore(row, typingEl);
+    scrollBot();
+}
+
+/* ── Send ── */
+async function sendMsg() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    sendBtn.disabled = true;
+    chipsEl.style.display = 'none';
+
+    addUserRow(text);
+    typingEl.style.display = 'flex';
+    scrollBot();
+
+    try {
+        const fd = new FormData();
+        fd.append('message', text);
+        fd.append('lang', currentLang);
+        const res  = await fetch('{{ url_for("farmer_chatbot") }}', { method: 'POST', body: fd });
+        const data = await res.json();
+        typingEl.style.display = 'none';
+        addAIRow(data.answer);
+
+        // Add to history drawer live
+        addToHistoryDrawer(text, data.answer);
+    } catch {
+        typingEl.style.display = 'none';
+        addAIRow('Sorry, something went wrong. Please try again.');
+    } finally {
+        sendBtn.disabled = false;
+        inputEl.focus();
+    }
+}
+
+/* Add new entry to history drawer */
+function addToHistoryDrawer(q, a) {
+    // Remove empty state if present
+    const empty = histList.querySelector('.cb-drawer-empty');
+    if (empty) empty.remove();
+
+    const item = document.createElement('div');
+    item.className = 'cb-hist-item';
+    const preview = a.length > 80 ? a.slice(0, 80) + '…' : a;
+    const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    item.innerHTML = `
+        <div class="cb-hist-content">
+            <div class="cb-hist-q">${esc(q)}</div>
+            <div class="cb-hist-a">${esc(preview)}</div>
+            <div class="cb-hist-time"><i class="fas fa-clock" style="font-size:.65rem"></i> Just now</div>
+        </div>
+        <button class="cb-hist-del" title="Delete"><i class="fas fa-trash-alt"></i></button>`;
+    histList.prepend(item);
+}
+
+function ask(q) { inputEl.value = q; sendMsg(); }
+
+sendBtn.addEventListener('click', sendMsg);
+inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+
+function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+scrollBot();
+inputEl.focus();
+</script>
+{% endblock %}

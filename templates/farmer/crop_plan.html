@@ -1,0 +1,849 @@
+{% extends "base.html" %}
+{% block title %}AI Crop Planner{% endblock %}
+
+{% block content %}
+<style>
+/* ── Premium Glassmorphism Step wizard ── */
+.planner-hero {
+    position: relative;
+    padding: 40px; border-radius: 24px;
+    background: linear-gradient(135deg, rgba(16,25,43,0.8) 0%, rgba(20,38,64,0.6) 100%);
+    backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08);
+    overflow: hidden; margin-bottom: 32px; box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+}
+.planner-hero::before {
+    content: ''; position: absolute; right: -50px; top: -100px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,122,0.15) 0%, transparent 70%); filter: blur(40px);
+}
+.hero-content { position: relative; z-index: 2; }
+.hero-title { font-size: 2.2rem; font-weight: 800; color: var(--text); margin-bottom: 8px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 16px; }
+.hero-desc { font-size: 1.05rem; color: var(--text2); margin-bottom: 0; }
+.ch-icon-c { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, rgba(0,229,122,0.2), rgba(0,182,255,0.2)); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--green); box-shadow: 0 8px 24px var(--green-glow); }
+
+.step-bar { display: flex; gap: 0; margin-bottom: 2rem; position: relative; z-index: 2; }
+.step-item { flex: 1; text-align: center; position: relative; }
+.step-item::after { content:''; position:absolute; top:20px; right:0; width:50%; height:2px; background:rgba(255,255,255,0.1); z-index:0; transition: background .3s; }
+.step-item:first-child::before { display: none; }
+.step-item::before { content:''; position:absolute; top:20px; left:0; width:50%; height:2px; background:rgba(255,255,255,0.1); z-index:0; transition: background .3s; }
+.step-item.done::before, .step-item.done::after { background: var(--green); box-shadow: 0 0 10px var(--green); }
+.step-item.active::before { background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+.step-num { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .95rem; position: relative; z-index: 1; border: 2px solid rgba(255,255,255,0.2); background: var(--surface2); color: var(--text2); transition: all .3s; backdrop-filter: blur(10px); }
+.step-item.done .step-num { background: var(--green); border-color: var(--green); color: #000; box-shadow: 0 0 15px var(--green-glow); }
+.step-item.active .step-num { background: var(--blue); border-color: var(--blue); color: #000; box-shadow: 0 0 15px rgba(0,182,255,0.4); }
+.step-label { font-size: .8rem; margin-top: 8px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; transition: color .3s; }
+.step-item.done .step-label { color: var(--green); }
+.step-item.active .step-label { color: var(--blue); }
+
+/* ── Cards & Panels ── */
+.planner-panel { display: none; animation: fadeIn .3s ease; }
+.planner-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.crop-chip { cursor: pointer; border: 1px solid var(--border); border-radius: 12px; padding: 10px 18px; transition: all .2s; user-select: none; display: inline-block; margin: 6px; background: var(--surface2); color: var(--text2); font-weight: 600; backdrop-filter: blur(5px); }
+.crop-chip:hover { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: var(--text); transform: translateY(-2px); }
+.crop-chip.selected { border-color: var(--blue); background: rgba(0,182,255,0.1); color: var(--blue); box-shadow: 0 0 15px rgba(0,182,255,0.2); }
+
+.confidence-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.05); overflow: hidden; width: 140px; margin-top: 6px; }
+.confidence-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), #00B6FF); border-radius: 99px; box-shadow: 0 0 10px var(--green); transition: width 1s ease; }
+
+.plan-badge { background: linear-gradient(135deg, rgba(0,229,122,0.2), rgba(0,182,255,0.2)); color: var(--text); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 8px 20px; font-weight: 800; font-size: 1.2rem; }
+.plan-hero { background: rgba(0,229,122,0.05); border: 1px solid rgba(0,229,122,0.2); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+.info-box { background: rgba(0,182,255,0.05); border-left: 4px solid var(--blue); border-radius: 0 12px 12px 0; padding: 16px; display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px; }
+
+/* Drag & Drop Upload Zone */
+.dnd-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed rgba(0,229,122,0.4); border-radius: 20px; padding: 40px 20px; background: rgba(0,229,122,0.03); cursor: pointer; transition: all .3s; min-height: 260px; max-width: 100%; overflow: hidden; }
+.dnd-zone:hover { background: rgba(0,229,122,0.08); border-color: var(--green); }
+.dnd-zone .icon { font-size: 3.5rem; color: var(--green); margin-bottom: 16px; transition: transform .3s; }
+.dnd-zone:hover .icon { transform: translateY(-5px); }
+.dnd-zone .title { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 8px; max-width: 100%; text-align: center; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; }
+.dnd-zone .desc { color: var(--text3); font-size: .9rem; }
+.dnd-img-preview { max-height: 180px; max-width: min(360px, 100%); width: 100%; height: auto; object-fit: contain; border-radius: 12px; margin-bottom: 16px; border: 2px solid var(--green); box-shadow: 0 8px 24px rgba(0,229,122,0.2); display: none; }
+
+/* Step 1 loading alignment */
+#step1Spinner { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* Custom Radio Buttons */
+.custom-radio { position: relative; }
+.custom-radio input[type="radio"] { display: none; }
+.custom-radio label { background: var(--surface2); border: 1px solid var(--border); padding: 12px 24px; border-radius: 12px; cursor: pointer; color: var(--text2); font-weight: 600; display: inline-block; transition: all .2s; }
+.custom-radio label:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+.custom-radio input[type="radio"]:checked + label { border-color: var(--blue); background: rgba(0,182,255,0.1); color: var(--blue); box-shadow: 0 0 15px rgba(0,182,255,0.1); }
+
+/* Fix text contrast for muted elements in dark UI */
+.text-muted { color: rgba(255, 255, 255, 0.7) !important; }
+</style>
+
+<div class="planner-hero reveal">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <div class="ch-icon-c"><i class="fas fa-brain"></i></div>
+            {{ t('cp_title') }}
+        </h1>
+        <p class="hero-desc">{{ t('cp_sub') }}</p>
+    </div>
+</div>
+
+<div class="container-fluid p-0 mb-5">
+  <!-- ═══ STEP WIZARD BAR ═══ -->
+  <div class="step-bar reveal" id="stepBar" style="transition-delay: 100ms;">
+    <div class="step-item active" id="sb1"><div class="step-num">1</div><div class="step-label">{{ t('cp_step1') }}</div></div>
+    <div class="step-item"        id="sb2"><div class="step-num">2</div><div class="step-label">{{ t('cp_step2') }}</div></div>
+    <div class="step-item"        id="sb3"><div class="step-num">3</div><div class="step-label">{{ t('cp_step3') }}</div></div>
+    <div class="step-item"        id="sb4"><div class="step-num">4</div><div class="step-label">{{ t('cp_step4') }}</div></div>
+    <div class="step-item"        id="sb5"><div class="step-num">5</div><div class="step-label">{{ t('cp_step5') }}</div></div>
+  </div>
+
+  <!-- ═══ PANEL 1 — Upload Soil Image ═══ -->
+  <div class="planner-panel active" id="panel1">
+    <div class="ks-card">
+      <div class="ks-card-head"><i class="fas fa-camera ch-icon" style="color:var(--green)"></i> {{ t('cp_step1') }}</div>
+      <div class="ks-card-body text-center py-5">
+        <label for="soilImageInput" class="dnd-zone" id="dropZone">
+          <img id="previewImg" src="" class="dnd-img-preview">
+          <i class="fas fa-cloud-upload-alt icon" id="uploadIcon"></i>
+          <div class="title" id="uploadLabel">{{ t('cp_drag_drop') }}</div>
+          <div class="desc">{{ t('cp_file_limit') }}</div>
+          <input type="file" id="soilImageInput" accept="image/*" class="d-none">
+        </label>
+        
+        <button class="ks-btn ks-btn-green ks-btn-lg mt-4" id="btnDetectSoil" disabled onclick="detectSoil()">
+          <i class="fas fa-magic me-2"></i> {{ t('cp_detect_btn') }}
+        </button>
+        
+        <div id="step1Spinner" class="mt-4 d-none">
+          <div class="spinner-border text-success" role="status"></div>
+          <p class="text-muted mt-2 small">{{ t('cp_analyzing') }}</p>
+        </div>
+        <div id="step1Error" class="alert ks-alert ks-alert-danger mt-3 d-none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 2 — Soil Result ═══ -->
+  <div class="planner-panel" id="panel2">
+    <div class="ks-card">
+      <div class="ks-card-head"><i class="fas fa-microscope ch-icon" style="color:var(--blue)"></i> {{ t('cp_step2') }}</div>
+      <div class="ks-card-body">
+        <div class="d-flex align-items-center gap-4 flex-wrap mb-4 p-4 rounded-3" style="background:rgba(255,255,255,0.02);border:1px solid var(--border)">
+          <img id="soilPreviewSmall" src="" style="width:100px;height:100px;object-fit:cover;border-radius:16px;border:2px solid var(--green);box-shadow:0 8px 24px rgba(0,229,122,0.2)">
+          <div>
+            <div class="text-muted small mb-1 fw-bold text-uppercase">{{ t('cp_cnn_result') }}</div>
+            <h3 class="mb-1 text-white fw-bold" id="soilTypeDisplay" style="font-size:1.8rem;">—</h3>
+            <div class="d-flex align-items-center gap-3">
+              <div class="confidence-bar"><div class="confidence-bar-fill" id="soilConfBar" style="width:0%"></div></div>
+              <small class="text-success fw-bold" id="soilConfText">—</small>
+            </div>
+          </div>
+        </div>
+        
+        <div class="info-box" id="soilInfoBox"></div>
+
+        <!-- Low confidence warning + candidates -->
+        <div id="soilUncertainBox" class="d-none mb-4">
+          <div class="alert ks-alert py-3 mb-3 d-flex align-items-center" style="background: rgba(255, 193, 7, 0.15); border: 1px solid rgba(255, 193, 7, 0.4); color: #ffc107;">
+            <i class="fas fa-exclamation-triangle fa-lg me-3"></i>
+            <strong style="color: #fff; margin-right: 5px;">Warning: </strong>  <span style="color: rgba(255,255,255,0.9);">{{ t('cp_low_conf') }}</span>
+          </div>
+          <div id="soilCandidatesList" class="mb-2 p-3 rounded" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1)"></div>
+        </div>
+
+        <!-- Manual override -->
+        <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded border" style="background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.1)!important;">
+          <span class="small fw-bold" style="color: rgba(255,255,255,0.85);">{{ t('cp_not_correct') }}</span>
+          <select id="soilOverrideSelect" class="ks-select ks-input-sm" style="max-width:250px;margin-bottom:0;background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);" onchange="overrideSoil(this.value)">
+            <option value="">{{ t('cp_select_manually') }}</option>
+            <option value="Alluvial soil">Alluvial Soil</option>
+            <option value="Black Soil">Black Soil</option>
+            <option value="Clay soil">Clay Soil</option>
+            <option value="Red soil">Red Soil</option>
+          </select>
+        </div>
+
+        <div class="d-flex gap-3 border-top pt-4 mt-2" style="border-color:var(--border)!important;">
+          <button class="ks-btn ks-btn-outline" onclick="goStep(1)"><i class="fas fa-redo me-2"></i>{{ t('cp_reupload') }}</button>
+          <button class="ks-btn ks-btn-green" id="btnGetCrops" onclick="getSuggestedCrops()">
+            <i class="fas fa-seedling me-2"></i> {{ t('cp_get_suggestions') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 3 — Choose Crop ═══ -->
+  <div class="planner-panel" id="panel3">
+    <div class="ks-card">
+      <div class="ks-card-head"><i class="fas fa-leaf ch-icon" style="color:var(--purple)"></i> {{ t('cp_step3') }}</div>
+      <div class="ks-card-body">
+        <p class="text-muted mb-4">{{ t('cp_crops_suitable') }} <strong id="soilTypeStep3" class="text-white"></strong>:</p>
+        <div id="cropChipsContainer" class="mb-4"></div>
+        <div id="step3Error" class="alert ks-alert ks-alert-danger d-none"></div>
+        <div class="d-flex gap-3 border-top pt-4 mt-2" style="border-color:var(--border)!important;">
+          <button class="ks-btn ks-btn-outline" onclick="goStep(2)"><i class="fas fa-arrow-left me-2"></i>{{ t('back') }}</button>
+          <button class="ks-btn ks-btn-blue" id="btnGoStep4" onclick="goStep(4)" disabled>
+             {{ t('cp_continue_with') }} <span id="selectedCropLabel" class="ms-1 fw-bold">—</span> <i class="fas fa-arrow-right ms-2"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 4 — Farm Details ═══ -->
+  <div class="planner-panel" id="panel4">
+    <div class="ks-card">
+      <div class="ks-card-head"><i class="fas fa-tractor ch-icon" style="color:var(--yellow)"></i> {{ t('cp_step4') }}</div>
+      <div class="ks-card-body">
+        <div class="row g-4">
+          <!-- Selected crop (readonly) -->
+          <div class="col-md-6">
+            <div class="ks-form-group">
+                <label class="ks-label">{{ t('cp_selected_crop') }}</label>
+                <input type="text" id="inp_crop" class="ks-input" style="background:rgba(255,255,255,0.05);color:var(--text2);border-color:transparent;" readonly>
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="col-md-6">
+            <div class="ks-form-group">
+                <label class="ks-label text-white">{{ t('cp_farm_location') }} <span class="text-danger">*</span></label>
+                <div class="input-group">
+                   <button type="button"
+                     id="gpsBtn"
+                     onclick="useGPSLocation()"
+                     title="{{ t('use_my_location')|default('Use my GPS location') }}"
+                     class="input-group-text bg-dark border-secondary"
+                     style="cursor:pointer;color:var(--green);border-right:0;transition:all .2s;"
+                     onmouseover="this.style.background='rgba(0,229,122,0.15)'"
+                     onmouseout="this.style.background=''">
+                     <i class="fas fa-location-arrow" id="gpsIcon"></i>
+                   </button>
+                   <input type="text" id="inp_location" class="ks-input border-secondary" placeholder="{{ t('cp_type_city') }}" autocomplete="off" style="margin-bottom:0;border-left:0;border-top-left-radius:0;border-bottom-left-radius:0;">
+                   <span class="input-group-text bg-dark border-secondary" id="locWeatherSpinner" style="display:none;border-left:0;">
+                     <span class="spinner-border spinner-border-sm text-info" role="status"></span>
+                   </span>
+                </div>
+                <small class="text-muted d-block mt-2"><i class="fas fa-info-circle me-1"></i>{{ t('cp_weather_auto') }}</small>
+            </div>
+          </div>
+
+          <!-- Live weather card -->
+          <div class="col-12" id="weatherCard" style="display:none">
+            <div class="info-box border-info text-info mb-0" style="background:rgba(0,182,255,0.05); align-items:center;">
+              <i class="fas fa-cloud-sun fa-2x"></i>
+              <div style="flex:1;">
+                  <div class="d-flex align-items-center mb-1 gap-2">
+                    <strong class="fs-5 text-white" id="wCardCity">—</strong>
+                    <span class="ks-badge ks-badge-blue" id="wCardCond">—</span>
+                  </div>
+                  <div class="d-flex gap-4 flex-wrap text-white-50 small">
+                    <span><i class="fas fa-thermometer-half text-danger me-1"></i><strong id="wCardTemp" class="text-white">—</strong> °C</span>
+                    <span><i class="fas fa-tint text-primary me-1"></i><strong id="wCardHum" class="text-white">—</strong> % {{ t('cp_humidity') }}</span>
+                    <span><i class="fas fa-cloud-rain text-info me-1"></i><strong id="wCardRain" class="text-white">—</strong> mm {{ t('cp_rainfall') }}</span>
+                  </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12" id="weatherErrBox" style="display:none">
+            <div class="alert ks-alert ks-alert-warning py-3 m-0">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              <span id="weatherErrMsg">Could not fetch weather.</span>
+            </div>
+          </div>
+
+          <!-- Soil Moisture radio -->
+          <div class="col-12 mt-4">
+            <label class="ks-label text-white d-block mb-3">{{ t('cp_soil_condition') }}</label>
+            <div class="d-flex gap-3 flex-wrap">
+              <div class="custom-radio">
+                <input type="radio" name="soil_moisture" id="sm_dry" value="dry">
+                <label for="sm_dry">🏜 {{ t('cp_dry') }}</label>
+              </div>
+              <div class="custom-radio">
+                <input type="radio" name="soil_moisture" id="sm_normal" value="normal" checked>
+                <label for="sm_normal">🌱 {{ t('cp_normal') }}</label>
+              </div>
+              <div class="custom-radio">
+                <input type="radio" name="soil_moisture" id="sm_wet" value="wet">
+                <label for="sm_wet">💧 {{ t('cp_wet') }}</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Season + Irrigation -->
+          <div class="col-md-6 mt-4">
+            <div class="ks-form-group">
+                <label class="ks-label text-white">{{ t('season') }}</label>
+                <select id="inp_season" class="ks-select">
+                  <option value="Kharif">{{ t('KHARIF') }}</option>
+                  <option value="Rabi">{{ t('RABI') }}</option>
+                  <option value="Zaid">{{ t('ZAID') }}</option>
+                  <option value="Annual">Annual</option>
+                </select>
+            </div>
+          </div>
+          <div class="col-md-6 mt-4">
+            <div class="ks-form-group">
+                <label class="ks-label text-white">{{ t('cp_irrigation_type') }}</label>
+                <select id="inp_irrigation" class="ks-select">
+                  <option value="drip">{{ t('cp_drip') }}</option>
+                  <option value="sprinkler">{{ t('cp_sprinkler') }}</option>
+                  <option value="flood">{{ t('cp_flood') }}</option>
+                  <option value="rainfed">{{ t('cp_rainfed') }}</option>
+                </select>
+            </div>
+          </div>
+        </div><!-- /row -->
+
+        <div id="step4Error" class="alert ks-alert ks-alert-danger mt-4 d-none"></div>
+        <div class="d-flex gap-3 border-top pt-4 mt-4" style="border-color:var(--border)!important;">
+          <button class="ks-btn ks-btn-outline" onclick="goStep(3)"><i class="fas fa-arrow-left me-2"></i>{{ t('back') }}</button>
+          <button class="ks-btn" style="background:linear-gradient(135deg,#f5a623,#f76b1c);border:none;color:#fff;" onclick="generatePlan()">
+            <i class="fas fa-magic me-2"></i> {{ t('cp_generate_plan') }}
+          </button>
+        </div>
+        <div id="step4Spinner" class="mt-4 text-center d-none">
+          <div class="spinner-border text-warning" role="status"></div>
+          <p class="text-warning mt-2 small fw-bold">{{ t('cp_generating') }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 5 — Crop Plan Result ═══ -->
+  <div class="planner-panel" id="panel5">
+    <div class="ks-card mb-4 border-success">
+      <div class="ks-card-head d-flex justify-content-between align-items-center" style="border-bottom: 1px solid rgba(0,229,122,0.2);">
+        <span class="text-success"><i class="fas fa-check-circle me-2"></i> {{ t('cp_plan_ready') }}</span>
+        <button class="ks-btn ks-btn-outline ks-btn-sm" onclick="window.print()"><i class="fas fa-print me-2"></i>{{ t('cp_print') }}</button>
+      </div>
+      <div class="ks-card-body pt-4">
+
+        <!-- Headline row -->
+        <div class="plan-hero d-flex align-items-center gap-4 flex-wrap">
+          <span class="plan-badge" id="planCropName">—</span>
+          <div>
+            <div class="text-muted small fw-bold">{{ t('cp_ml_conf') }}</div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="confidence-bar" style="width:160px"><div class="confidence-bar-fill" id="planConfBar" style="width:0%"></div></div>
+              <strong id="planConfText" class="text-white fs-5">—</strong>
+              <span class="ks-badge ks-badge-green" id="planConfLabel">—</span>
+            </div>
+          </div>
+          <div class="ms-auto d-flex gap-2">
+            <span class="ks-badge" style="background:rgba(255,255,255,0.1);color:var(--text);" id="planSeason">—</span>
+            <span class="ks-badge" style="background:rgba(255,255,255,0.1);color:var(--text);" id="planLocation">—</span>
+          </div>
+        </div>
+
+        <!-- Alt crops alert -->
+        <div class="alert ks-alert ks-alert-warning mb-4 d-none" id="altCropsAlert">
+          <i class="fas fa-lightbulb me-2"></i>
+          <strong>{{ t('Consider Alternatives') }}:</strong> <span id="altCropsList" class="fw-bold"></span>
+        </div>
+
+        <!-- Detail grid -->
+        <div class="row g-4" id="planDetailsGrid"></div>
+
+        <!-- Inputs used -->
+        <div class="mt-5 p-4 rounded-4" style="background:var(--surface2);border:1px solid var(--border);">
+          <small class="fw-bold text-muted mb-3 d-block">{{ t('cp_inputs_used') }}</small>
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="ks-badge" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text2);" id="pinTemp"></span>
+            <span class="ks-badge" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text2);" id="pinHumidity"></span>
+            <span class="ks-badge" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text2);" id="pinRainfall"></span>
+            <span class="ks-badge" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text2);" id="pinSoil"></span>
+            <span class="ks-badge" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text2);" id="pinMoisture"></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="text-end mb-5">
+      <button class="ks-btn ks-btn-outline" onclick="resetPlanner()"><i class="fas fa-redo me-2"></i> {{ t('cp_start_new') }}</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+let detectedSoil  = '';
+let selectedCrop  = '';
+let soilImageBlob = null;
+
+/* ── Multilingual soil translations ── */
+const _SOIL_NAMES = {
+  en: {
+    'Alluvial soil': 'Alluvial Soil', 'Black Soil': 'Black Soil',
+    'Clay soil': 'Clay Soil',         'Red soil': 'Red Soil',
+  },
+  kn: {
+    'Alluvial soil': 'ಮೆಕ್ಕಲು ಮಣ್ಣು', 'Black Soil': 'ಕಪ್ಪು ಮಣ್ಣು',
+    'Clay soil':    'ಜೇಡಿ ಮಣ್ಣು',    'Red soil':   'ಕೆಂಪು ಮಣ್ಣು',
+  },
+  hi: {
+    'Alluvial soil': 'जलोढ़ मिट्टी', 'Black Soil': 'काली मिट्टी',
+    'Clay soil':    'चिकनी मिट्टी', 'Red soil':   'लाल मिट्टी',
+  },
+  ta: {
+    'Alluvial soil': 'வண்டல் மண்', 'Black Soil': 'கருப்பு மண்',
+    'Clay soil':    'களிமண்',      'Red soil':   'சிவப்பு மண்',
+  },
+  te: {
+    'Alluvial soil': 'ఒండ్రు నేల', 'Black Soil': 'నల్లరేగడి నేల',
+    'Clay soil':    'బంకమట్టి నేల', 'Red soil': 'ఎర్ర నేల',
+  },
+};
+const _SOIL_INFO = {
+  en: {
+    'Alluvial soil': 'Rich and fertile — excellent for most cereals and cash crops.',
+    'Black Soil':   'High clay content with good moisture retention — ideal for cotton and oilseeds.',
+    'Clay soil':    'Heavy soil with high water-holding capacity — best for paddy and sugarcane.',
+    'Red soil':     'Well-drained, porous soil — suited for groundnut, millets and pulses.',
+  },
+  kn: {
+    'Alluvial soil': 'ಫಲವತ್ತಾದ ಮೆಕ್ಕಲು ಮಣ್ಣು — ಧಾನ್ಯ ಮತ್ತು ವಾಣಿಜ್ಯ ಬೆಳೆಗಳಿಗೆ ಸೂಕ್ತ.',
+    'Black Soil':   'ಹೆಚ್ಚು ಜೇಡಿ ಮಣ್ಣು, ನೀರು ಉಳಿಸಿಕೊಳ್ಳುವ ಸಾಮರ್ಥ್ಯ — ಹತ್ತಿ ಮತ್ತು ಎಣ್ಣೆ ಬೀಜ ಬೆಳೆಗಳಿಗೆ ಸೂಕ್ತ.',
+    'Clay soil':    'ಭಾರವಾದ ಮಣ್ಣು, ಹೆಚ್ಚು ನೀರು ಹಿಡಿದಿಟ್ಟುಕೊಳ್ಳುತ್ತದೆ — ಭತ್ತ ಮತ್ತು ಕಬ್ಬು ಬೆಳೆಗಳಿಗೆ ಸೂಕ್ತ.',
+    'Red soil':     'ಉತ್ತಮ ನೀರು ಬಸಿಯುವ ಸಾಮರ್ಥ್ಯ — ಶೇಂಗಾ, ರಾಗಿ ಮತ್ತು ಬೇಳೆ ಬೆಳೆಗಳಿಗೆ ಸೂಕ್ತ.',
+  },
+  hi: {
+    'Alluvial soil': 'उपजाऊ जलोढ़ मिट्टी — अनाज और नकदी फसलों के लिए उत्तम।',
+    'Black Soil':   'उच्च मृत्तिका, अच्छी नमी धारण — कपास और तिलहन के लिए आदर्श।',
+    'Clay soil':    'भारी मिट्टी, उच्च जल धारण क्षमता — धान और गन्ने के लिए सर्वोत्तम।',
+    'Red soil':     'अच्छी जल निकासी वाली मिट्टी — मूंगफली, बाजरा और दलहन के लिए उपयुक्त।',
+  },
+  ta: {
+    'Alluvial soil': 'வளமான வண்டல் மண் — தானியங்கள் மற்றும் பண பயிர்களுக்கு ஏற்றது.',
+    'Black Soil':   'அதிக களிமண் தன்மை — பருத்தி மற்றும் எண்ணெய் வித்துகளுக்கு ஏற்றது.',
+    'Clay soil':    'கனமான மண், அதிக நீர் தக்கவைக்கும் திறன் — நெல் மற்றும் கரும்புக்கு ஏற்றது.',
+    'Red soil':     'நல்ல நீர் வடிகால் — கடலை, தினை மற்றும் பருப்பு வகைகளுக்கு ஏற்றது.',
+  },
+  te: {
+    'Alluvial soil': 'సారవంతమైన ఒండ్రు నేల — ధాన్యాలు మరియు వాణిజ్య పంటలకు అనువైనది.',
+    'Black Soil':   'అధిక నీటిని నిలుపుకునే నల్లరేగడి నేల — పత్తి మరియు నూనె గింజలకు అనువైనది.',
+    'Clay soil':    'భారమైన నేల, అధిక నీటి నిల్వ — వరి మరియు చెరకుకు అనువైనది.',
+    'Red soil':     'మంచి నీటి వ్యాప్తి ఉన్న ఎర్ర నేల — వేరుసెనగ, రాగులు మరియు పప్పు ధాన్యాలకు అనువైనది.',
+  },
+};
+const _curLang   = '{{ lang }}';
+const _soilNames = _SOIL_NAMES[_curLang] || _SOIL_NAMES.en;
+const _soilInfo  = _SOIL_INFO[_curLang]  || _SOIL_INFO.en;
+// Helper: return translated display name for a soil type key
+function soilDisplayName(key){ return _soilNames[key] || key; }
+
+/* ── Multilingual crop name translations ── */
+const _CROP_NAMES = {
+  en: {},
+  kn: {
+    'Groundnut':'ಶೇಂಗಾ','Millets':'ಸಿರಿಧಾನ್ಯಗಳು','Pulses':'ಬೇಳೆ ಕಾಳುಗಳು',
+    'Cotton':'ಹತ್ತಿ','Tobacco':'ತಂಬಾಕು','Ragi':'ರಾಗಿ','Rice':'ಭತ್ತ',
+    'Wheat':'ಗೋಧಿ','Sugarcane':'ಕಬ್ಬು','Maize':'ಮೆಕ್ಕೆ ಜೋಳ',
+    'Vegetables':'ತರಕಾರಿಗಳು','Potato':'ಆಲೂಗಡ್ಡೆ','Soybean':'ಸೋಯಾ ಅವರೆ',
+    'Sunflower':'ಸೂರ್ಯಕಾಂತಿ','Jute':'ಸೆಣಬು','Watermelon':'ಕಲ್ಲಂಗಡಿ',
+    'Cassava':'ಮರಗೆಣಸು','Legumes':'ದ್ವಿದಳ ಧಾನ್ಯಗಳು',
+  },
+  hi: {
+    'Groundnut':'मूंगफली','Millets':'बाजरा','Pulses':'दलहन',
+    'Cotton':'कपास','Tobacco':'तंबाकू','Ragi':'रागी','Rice':'धान',
+    'Wheat':'गेहूं','Sugarcane':'गन्ना','Maize':'मक्का',
+    'Vegetables':'सब्जियां','Potato':'आलू','Soybean':'सोयाबीन',
+    'Sunflower':'सूरजमुखी','Jute':'जूट','Watermelon':'तरबूज',
+    'Cassava':'कसावा','Legumes':'फलियां',
+  },
+  ta: {
+    'Groundnut':'கடலை','Millets':'தினை','Pulses':'பருப்பு வகைகள்',
+    'Cotton':'பருத்தி','Tobacco':'புகையிலை','Ragi':'ராகி','Rice':'நெல்',
+    'Wheat':'கோதுமை','Sugarcane':'கரும்பு','Maize':'மக்காச்சோளம்',
+    'Vegetables':'காய்கறிகள்','Potato':'உருளைக்கிழங்கு','Soybean':'சோயாபீன்',
+    'Sunflower':'சூரியகாந்தி','Jute':'சணல்','Watermelon':'தர்பூசணி',
+    'Cassava':'மரவள்ளி','Legumes':'பருப்பு வகைகள்',
+  },
+  te: {
+    'Groundnut':'వేరుసెనగ','Millets':'చిరుధాన్యాలు','Pulses':'పప్పు ధాన్యాలు',
+    'Cotton':'పత్తి','Tobacco':'పొగాకు','Ragi':'రాగులు','Rice':'వరి',
+    'Wheat':'గోధుమ','Sugarcane':'చెరకు','Maize':'మొక్కజొన్న',
+    'Vegetables':'కూరగాయలు','Potato':'బంగాళాదుంప','Soybean':'సోయాబీన్',
+    'Sunflower':'పొద్దుతిరుగుడు','Jute':'జనపనార','Watermelon':'పుచ్చకాయ',
+    'Cassava':'చేమ','Legumes':'పప్పు జాతులు',
+  },
+};
+const _cropMap = _CROP_NAMES[_curLang] || {};
+function cropDisplayName(en){ return _cropMap[en] || en; }
+
+const tr = {
+  highly_rec: '{{ t("Highly Recommended")|default("Highly Recommended") }}',
+  good_match: '{{ t("Good Match")|default("Good Match") }}',
+  alt_rec: '{{ t("Consider Alternatives")|default("Consider Alternatives") }}',
+  exp_yield: '{{ t("Expected Yield")|default("Expected Yield") }}',
+  fert_rec: '{{ t("Fertilizer Recommendation")|default("Fertilizer Recommendation") }}',
+  best_sow: '{{ t("Best Sowing Month")|default("Best Sowing Month") }}',
+  water_req: '{{ t("Water Requirement")|default("Water Requirement") }}',
+  crop_dur: '{{ t("Crop Duration")|default("Crop Duration") }}',
+  irrig: '{{ t("Irrigation")|default("Irrigation") }}',
+};
+
+function showGlobalErr(msg){
+  let banner = document.getElementById('globalErrBanner');
+  if(!banner){
+    banner = document.createElement('div');
+    banner.id = 'globalErrBanner';
+    banner.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--red);color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(255,75,107,0.4);border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;gap:12px;';
+    document.body.appendChild(banner);
+  }
+  banner.innerHTML = '<i class="fas fa-exclamation-circle"></i> <div><strong>Error:</strong> ' + msg + '</div> <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#fff;cursor:pointer;opacity:0.8;"><i class="fas fa-times"></i></button>';
+}
+
+function goStep(n){
+  document.querySelectorAll('.planner-panel').forEach((p,i)=>{
+    p.classList.remove('active');
+    if(i+1===n) p.classList.add('active');
+  });
+  document.querySelectorAll('.step-item').forEach((s,i)=>{
+    s.classList.remove('active','done');
+    if(i+1 < n) s.classList.add('done');
+    if(i+1===n) s.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showErr(id, msg){ const el=document.getElementById(id); if(el){ el.innerHTML='<i class="fas fa-times-circle me-2"></i> '+msg; el.classList.remove('d-none'); el.scrollIntoView({behavior:'smooth',block:'center'}); } showGlobalErr(msg); }
+function hideErr(id){ const el=document.getElementById(id); if(el) el.classList.add('d-none'); }
+
+document.getElementById('soilImageInput').addEventListener('change', function(){
+  const file = this.files[0];
+  if(!file) return;
+  soilImageBlob = file;
+  const url = URL.createObjectURL(file);
+  const prev = document.getElementById('previewImg');
+  if(prev){ prev.src = url; prev.style.display='block'; }
+  const icon = document.getElementById('uploadIcon'); if(icon) icon.style.display='none';
+  const lbl  = document.getElementById('uploadLabel'); if(lbl)  lbl.textContent = file.name;
+  const btn  = document.getElementById('btnDetectSoil'); if(btn)  btn.disabled = false;
+  const sm   = document.getElementById('soilPreviewSmall'); if(sm)   sm.src = url;
+});
+
+async function detectSoil(){
+  hideErr('step1Error');
+  const spinner = document.getElementById('step1Spinner');
+  const btn     = document.getElementById('btnDetectSoil');
+  if(spinner) spinner.classList.remove('d-none');
+  if(btn) btn.disabled = true;
+  try{
+    const res = await fetch(`${API}/predict-soil`, {method:'POST', body: (() => { const fd=new FormData(); fd.append('image', soilImageBlob); return fd; })()});
+    let data = await res.json();
+    if(!res.ok) throw new Error(data.detail || 'API error ' + res.status);
+
+    detectedSoil = data.soil_type;
+    const pct    = Math.round(data.confidence * 100);
+
+    const disp = document.getElementById('soilTypeDisplay');
+    if(disp) disp.textContent = soilDisplayName(data.soil_type);
+    const bar  = document.getElementById('soilConfBar');       if(bar)  bar.style.width  = pct + '%';
+    const txt  = document.getElementById('soilConfText');      if(txt)  txt.textContent  = pct + '%';
+
+    const box = document.getElementById('soilInfoBox');
+    if(box) box.innerHTML = '<i class="fas fa-info-circle fa-2x text-blue"></i> <div><strong class="text-white d-block mb-1 fs-5">' + soilDisplayName(data.soil_type) + '</strong><span style="color: rgba(255, 255, 255, 0.85); font-size: 0.95rem; line-height: 1.5;">' + (_soilInfo[data.soil_type] || 'Suitable for multiple crops.') + '</span></div>';
+
+    const uncertainBox = document.getElementById('soilUncertainBox');
+    const candidatesList = document.getElementById('soilCandidatesList');
+    if(data.candidates && data.candidates.length > 1 && candidatesList) {
+      candidatesList.innerHTML = data.candidates.map((c, i) => {
+        const cpct = Math.round(c.confidence * 100);
+        const active = c.soil_type === data.soil_type ? 'fw-bold text-success' : 'text-white-50';
+        return `<div class="d-flex align-items-center gap-3 mb-2">
+          <span class="${active}" style="min-width:130px;font-size:0.95rem">${soilDisplayName(c.soil_type)}</span>
+          <div style="height:6px;border-radius:3px;background:rgba(255,255,255,0.05);flex:1;overflow:hidden;">
+            <div style="height:100%;width:${cpct}%;background:${i===0?'var(--green)':'var(--text3)'};border-radius:3px"></div>
+          </div>
+          <small class="${active}">${cpct}%</small>
+        </div>`;
+      }).join('');
+    }
+    if(uncertainBox) {
+      if(pct < 80) uncertainBox.classList.remove('d-none');
+      else uncertainBox.classList.add('d-none');
+    }
+    document.getElementById('soilOverrideSelect').value = '';
+    goStep(2);
+  } catch(e){
+    showErr('step1Error', e.message);
+    if(btn) btn.disabled = false;
+  } finally{
+    if(spinner) spinner.classList.add('d-none');
+  }
+}
+
+function overrideSoil(selectedSoil) {
+  if(!selectedSoil) return;
+  detectedSoil = selectedSoil;
+  document.getElementById('soilTypeDisplay').textContent = soilDisplayName(selectedSoil);
+  const box = document.getElementById('soilInfoBox');
+  if(box) box.innerHTML = '<i class="fas fa-info-circle fa-2x text-blue"></i> <div><strong class="text-white d-block mb-1 fs-5">' + soilDisplayName(selectedSoil) + '</strong><span style="color: rgba(255, 255, 255, 0.85); font-size: 0.95rem; line-height: 1.5;">' + (_soilInfo[selectedSoil] || 'Suitable for multiple crops.') + '</span></div>';
+  const uncertainBox = document.getElementById('soilUncertainBox');
+  if(uncertainBox) uncertainBox.classList.add('d-none');
+}
+
+async function getSuggestedCrops(){
+  document.getElementById('btnGetCrops').disabled = true;
+  document.getElementById('soilTypeStep3').textContent = soilDisplayName(detectedSoil);
+  try{
+    const res  = await fetch(`${API}/suggest-crops`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({soil_type: detectedSoil})
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.detail || 'API error');
+
+    const container = document.getElementById('cropChipsContainer');
+    container.innerHTML = '';
+    data.suggested_crops.forEach(crop=>{
+      const chip = document.createElement('span');
+      chip.className = 'crop-chip';
+      chip.textContent = cropDisplayName(crop);
+      chip.onclick = ()=> selectCrop(crop, chip);
+      container.appendChild(chip);
+    });
+    goStep(3);
+  } catch(e){
+    showErr('step3Error', 'Could not fetch crop suggestions: ' + e.message);
+  } finally{
+    document.getElementById('btnGetCrops').disabled = false;
+  }
+}
+
+function selectCrop(crop, el){
+  document.querySelectorAll('.crop-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedCrop = crop;
+  document.getElementById('selectedCropLabel').textContent = cropDisplayName(crop);
+  document.getElementById('btnGoStep4').disabled = false;
+  document.getElementById('inp_crop').value = cropDisplayName(crop);
+}
+
+let _weather = { temperature: null, humidity: null, rainfall: null, city: '' };
+let _locationDebounce = null;
+
+document.addEventListener('DOMContentLoaded', function(){
+  const locInput = document.getElementById('inp_location');
+  if(locInput){
+    locInput.addEventListener('input', function(){
+      clearTimeout(_locationDebounce);
+      const v = this.value.trim();
+      if(v.length < 3){ document.getElementById('weatherCard').style.display='none'; return; }
+      _locationDebounce = setTimeout(() => autoFetchWeather(v), 900);
+    });
+    locInput.addEventListener('blur', function(){
+      clearTimeout(_locationDebounce);
+      const v = this.value.trim();
+      if(v.length >= 3) autoFetchWeather(v);
+    });
+  }
+});
+
+async function autoFetchWeather(loc){
+  const spinner = document.getElementById('locWeatherSpinner');
+  if(spinner) spinner.style.display = '';
+  document.getElementById('weatherErrBox').style.display = 'none';
+  try{
+    const res = await fetch('/api/weather-for-location', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({location: loc})
+    });
+    const w = await res.json();
+    if(!res.ok) throw new Error(w.error || 'Not found');
+    _weather.temperature = w.temperature;
+    _weather.humidity    = w.humidity;
+    _weather.rainfall    = w.rainfall;
+    _weather.city        = w.city || loc;
+    _weather.condition   = w.condition || '';
+    
+    document.getElementById('wCardCity').textContent  = w.city || '—';
+    document.getElementById('wCardCond').textContent  = w.condition || '';
+    document.getElementById('wCardTemp').textContent  = w.temperature;
+    document.getElementById('wCardHum').textContent   = w.humidity;
+    document.getElementById('wCardRain').textContent  = w.rainfall;
+    document.getElementById('weatherCard').style.display = '';
+  } catch(e){
+    document.getElementById('weatherErrMsg').textContent = '"' + loc + '" not found. Try a nearby city name.';
+    document.getElementById('weatherErrBox').style.display = '';
+    document.getElementById('weatherCard').style.display = 'none';
+    _weather = { temperature: null, humidity: null, rainfall: null, city: '' };
+  } finally{
+    if(spinner) spinner.style.display = 'none';
+  }
+}
+
+async function generatePlan(){
+  hideErr('step4Error');
+  const loc = document.getElementById('inp_location').value.trim();
+  if(!loc){ showErr('step4Error', 'Location is required. Please enter your farm location.'); return; }
+
+  if(_weather.temperature === null){
+    document.getElementById('step4Spinner').classList.remove('d-none');
+    await autoFetchWeather(loc);
+    if(_weather.temperature === null){
+      document.getElementById('step4Spinner').classList.add('d-none');
+      showErr('step4Error', 'Could not fetch weather for "' + loc + '". Please check the location name.');
+      return;
+    }
+  }
+
+  document.getElementById('step4Spinner').classList.remove('d-none');
+  const soilMoisture = (document.querySelector('input[name=soil_moisture]:checked') || {value:'normal'}).value;
+
+  try{
+    const res  = await fetch(`${API}/generate-crop-plan`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        crop: selectedCrop, location: _weather.city || loc,
+        season: document.getElementById('inp_season').value,
+        irrigation_type: document.getElementById('inp_irrigation').value,
+        temperature: _weather.temperature, humidity: _weather.humidity, rainfall: _weather.rainfall,
+        soil_type: detectedSoil || null, soil_moisture: soilMoisture
+      })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.detail || 'API error');
+
+    renderPlan(data);
+    goStep(5);
+  } catch(e){
+    showErr('step4Error', 'Plan generation failed: ' + e.message);
+  } finally{
+    document.getElementById('step4Spinner').classList.add('d-none');
+  }
+}
+
+function renderPlan(d){
+  document.getElementById('planCropName').textContent  = d.crop;
+  const pct = Math.round(d.confidence * 100);
+  document.getElementById('planConfBar').style.width   = pct + '%';
+  document.getElementById('planConfText').textContent  = pct + '%';
+  document.getElementById('planSeason').textContent    = d.season;
+  document.getElementById('planLocation').textContent  = d.location || 'N/A';
+
+  const label    = d.confidence_label || (pct >= 80 ? tr.highly_rec : pct >= 60 ? tr.good_match : tr.alt_rec);
+  const badgeCol = pct >= 80 ? 'ks-badge-green' : pct >= 60 ? 'ks-badge-blue' : 'ks-badge-yellow';
+  const labelEl  = document.getElementById('planConfLabel');
+  if(labelEl){ labelEl.textContent = label; labelEl.className = 'ks-badge ' + badgeCol; }
+
+  const altAlert = document.getElementById('altCropsAlert');
+  if(altAlert){
+    const alts = d.alt_crops || [];
+    if(alts.length > 0 && pct < 60){
+      document.getElementById('altCropsList').textContent = alts.join(', ');
+      altAlert.classList.remove('d-none');
+    } else { altAlert.classList.add('d-none'); }
+  }
+
+  document.getElementById('pinTemp').textContent     = `🌡 ${d.inputs.temperature}°C`;
+  document.getElementById('pinHumidity').textContent = `💧 ${d.inputs.humidity}%`;
+  document.getElementById('pinRainfall').textContent = `🌧 ${d.inputs.rainfall}mm`;
+  document.getElementById('pinSoil').textContent     = `🪨 ${detectedSoil || d.inputs.soil_type || 'N/A'}`;
+  document.getElementById('pinMoisture').textContent = `💦 ${(d.inputs.soil_moisture || 'normal').charAt(0).toUpperCase() + (d.inputs.soil_moisture || 'normal').slice(1)} soil`;
+
+  const fields = [
+    {icon:'fa-weight-hanging', label:tr.exp_yield,  value: d.expected_yield, color:'var(--green)'},
+    {icon:'fa-flask',          label:tr.fert_rec,   value: d.fertilizer_recommendation, color:'var(--yellow)'},
+    {icon:'fa-calendar-alt',   label:tr.best_sow,   value: d.best_sowing_month, color:'var(--blue)'},
+    {icon:'fa-tint',           label:tr.water_req,  value: d.water_requirement, color:'var(--blue)'},
+    {icon:'fa-clock',          label:tr.crop_dur,   value: d.crop_duration, color:'var(--purple)'},
+    {icon:'fa-water',          label:tr.irrig,      value: d.irrigation_type, color:'var(--blue)'},
+  ];
+
+  document.getElementById('planDetailsGrid').innerHTML = fields.map(f=>`
+    <div class="col-md-6 col-lg-4">
+      <div class="ks-card h-100 mb-0" style="padding:20px;display:flex;gap:16px;align-items:flex-start;background:rgba(255,255,255,0.02)">
+        <div style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);color:${f.color};font-size:1.4rem;">
+            <i class="fas ${f.icon}"></i>
+        </div>
+        <div style="flex:1">
+          <div class="text-muted small fw-bold mb-1">${f.label}</div>
+          <div class="text-white lh-base">${f.value}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function resetPlanner(){
+  detectedSoil = ''; selectedCrop = ''; soilImageBlob = null;
+  _weather = { temperature: null, humidity: null, rainfall: null, city: '' };
+  document.getElementById('soilImageInput').value = '';
+  document.getElementById('previewImg').style.display = 'none';
+  document.getElementById('uploadIcon').style.display = '';
+  document.getElementById('uploadLabel').textContent = '{{ t("cp_drag_drop")|default("Click or drag a soil photo here") }}';
+  document.getElementById('btnDetectSoil').disabled = true;
+  document.getElementById('inp_location').value = '';
+  document.getElementById('weatherCard').style.display = 'none';
+  document.getElementById('weatherErrBox').style.display = 'none';
+  goStep(1);
+}
+async function useGPSLocation(){
+  const btn  = document.getElementById('gpsBtn');
+  const icon = document.getElementById('gpsIcon');
+  if(!navigator.geolocation){
+    showGlobalErr('Geolocation is not supported by your browser.');
+    return;
+  }
+  icon.className = 'fas fa-circle-notch fa-spin';
+  btn.disabled   = true;
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      try {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        // ── Use our backend endpoint which uses Open-Meteo (lat/lon-based, no city name needed) ──
+        const res = await fetch('/api/weather-by-coords', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({lat, lon})
+        });
+        const w = await res.json();
+        if(!res.ok) throw new Error(w.error || 'Weather fetch failed');
+
+        // Extract fields from the weather response structure
+        const city = (w.current && w.current.city) || w.location || `${lat.toFixed(4)},${lon.toFixed(4)}`;
+        const temp = (w.current && w.current.temperature) != null ? w.current.temperature : w.temperature;
+        const hum  = (w.current && w.current.humidity)    != null ? w.current.humidity    : w.humidity;
+        const rain = (w.rainfall && w.rainfall.forecast_5day_total != null) ? w.rainfall.forecast_5day_total : 0;
+        const cond = (w.current && w.current.weather) || w.condition || '';
+
+        // Store in shared _weather state (used by generatePlan)
+        _weather.temperature = temp;
+        _weather.humidity    = hum;
+        _weather.rainfall    = rain;
+        _weather.city        = city;
+        _weather.condition   = cond;
+
+        // Update input and weather card directly — no second city-name lookup needed
+        document.getElementById('inp_location').value         = city;
+        document.getElementById('wCardCity').textContent      = city;
+        document.getElementById('wCardCond').textContent      = cond;
+        document.getElementById('wCardTemp').textContent      = temp;
+        document.getElementById('wCardHum').textContent       = hum;
+        document.getElementById('wCardRain').textContent      = rain;
+        document.getElementById('weatherCard').style.display  = '';
+        document.getElementById('weatherErrBox').style.display= 'none';
+
+      } catch(_e){
+        showGlobalErr('Could not fetch weather for your GPS location. Please type your city name.');
+      }
+      icon.className = 'fas fa-location-arrow';
+      btn.disabled   = false;
+    },
+    (err) => {
+      const msgs = {
+        1: 'Location access denied. Please allow location in your browser settings.',
+        2: 'Location unavailable. Please type your city name.',
+        3: 'Location request timed out. Please type your city name.',
+      };
+      showGlobalErr(msgs[err.code] || 'Could not get your location.');
+      icon.className = 'fas fa-location-arrow';
+      btn.disabled   = false;
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+  );
+}
+</script>
+{% endblock %}

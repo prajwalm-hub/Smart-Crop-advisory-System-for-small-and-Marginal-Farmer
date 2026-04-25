@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Weather Dashboard - All States{% endblock %}
+{% block content %}
+<div class="container-fluid my-4">
+    <h2><i class="fas fa-cloud-sun"></i> Real-Time Weather Dashboard - All States & Districts</h2>
+    <p class="text-muted">Live weather data from wttr.in API</p>
+    
+    <div class="row mt-4">
+        {% for state, weather in weather_data.items() %}
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                <div class="card-header bg-{% if weather.current.temperature > 30 %}danger{% elif weather.current.temperature > 25 %}warning{% else %}primary{% endif %} text-white">
+                    <h6 class="mb-0"><i class="fas fa-map-marker-alt"></i> {{ state }}</h6>
+                    <small>{{ weather.location }}</small>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-7">
+                            <h2 class="mb-0">{{ weather.current.temperature|round(1) }}°C</h2>
+                            <p class="text-muted mb-0">{{ weather.current.weather|title }}</p>
+                        </div>
+                        <div class="col-5 text-end">
+                            <i class="fas fa-{% if 'rain' in weather.current.weather %}cloud-rain text-primary{% elif 'cloud' in weather.current.weather %}cloud text-secondary{% elif 'mist' in weather.current.weather or 'fog' in weather.current.weather %}smog text-info{% else %}sun text-warning{% endif %} fa-3x"></i>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row small">
+                        <div class="col-6">
+                            <i class="fas fa-tint text-info"></i> Humidity<br>
+                            <strong>{{ weather.current.humidity }}%</strong>
+                        </div>
+                        <div class="col-6">
+                            <i class="fas fa-wind text-secondary"></i> Wind<br>
+                            <strong>{{ weather.current.wind_speed|round(1) }} m/s</strong>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row small">
+                        <div class="col-6">
+                            <i class="fas fa-compress-arrows-alt text-dark"></i> Pressure<br>
+                            <strong>{{ weather.current.pressure }} hPa</strong>
+                        </div>
+                        <div class="col-6">
+                            <i class="fas fa-{% if weather.rainfall.is_monsoon %}cloud-rain text-primary{% else %}sun text-warning{% endif %}"></i> Season<br>
+                            <strong>{{ weather.rainfall.season|title }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center bg-light">
+                    <small class="text-muted">Rainfall: {{ weather.rainfall.current_month_rainfall|round }} mm/month</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-chart-bar"></i> Weather Statistics Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h4>{{ weather_data|length }}</h4>
+                            <p class="text-muted">States Monitored</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ (weather_data.values()|map(attribute='current.temperature')|sum / weather_data|length)|round(1) }}°C</h4>
+                            <p class="text-muted">Avg Temperature</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ (weather_data.values()|map(attribute='current.humidity')|sum / weather_data|length)|round }}%</h4>
+                            <p class="text-muted">Avg Humidity</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ weather_data.values()|selectattr('rainfall.is_monsoon')|list|length }}</h4>
+                            <p class="text-muted">Monsoon Active</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

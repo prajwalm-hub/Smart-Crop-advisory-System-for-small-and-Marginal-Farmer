@@ -1,0 +1,247 @@
+﻿{% extends 'base.html' %}
+{% block title %}Sign In – KrishiMitra{% endblock %}
+{% block content %}
+<style>
+    .auth-wrap {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        padding: 40px 20px;
+    }
+
+    .auth-card {
+        background: #fff;
+        border-radius: 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14);
+        overflow: hidden;
+        max-width: 860px;
+        width: 100%;
+        margin: auto;
+        display: flex;
+    }
+
+    .auth-panel-left {
+        background: linear-gradient(150deg, #0d1b2a 0%, #0a3d2b 100%);
+        padding: 56px 44px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: 44%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-panel-left::after {
+        content: '';
+        position: absolute;
+        bottom: -60px;
+        right: -60px;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: rgba(82, 176, 136, 0.12);
+        pointer-events: none;
+    }
+
+    .auth-panel-right {
+        padding: 52px 48px;
+        flex: 1;
+    }
+
+    .auth-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+    }
+
+    .auth-input-wrap {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .auth-input-wrap i.icon-prefix {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #adb5bd;
+        pointer-events: none;
+    }
+
+    .auth-input {
+        width: 100%;
+        padding: 14px 16px 14px 46px;
+        border: 2px solid #e9ecef;
+        border-radius: 14px;
+        font-size: 0.95rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+        background: #f8f9fa;
+        font-family: inherit;
+    }
+
+    .auth-input:focus {
+        border-color: #52b788;
+        box-shadow: 0 0 0 4px rgba(82, 183, 136, 0.12);
+        background: #fff;
+    }
+
+    .toggle-pw {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #adb5bd;
+        background: none;
+        border: none;
+        padding: 0;
+    }
+
+    .toggle-pw:hover {
+        color: #52b788;
+    }
+
+    .btn-auth {
+        width: 100%;
+        background: linear-gradient(135deg, #38ef7d, #11998e);
+        color: #0d1b2a;
+        font-weight: 800;
+        padding: 16px;
+        border-radius: 14px;
+        border: none;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-family: inherit;
+        letter-spacing: 0.2px;
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(17, 153, 142, 0.35);
+    }
+
+    .left-quote {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.7;
+        margin-bottom: 24px;
+        border-left: 3px solid #52b788;
+        padding-left: 16px;
+        font-style: italic;
+    }
+
+    .left-credits {
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 12px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    @media(max-width:640px) {
+        .auth-panel-left {
+            display: none;
+        }
+
+        .auth-card {
+            border-radius: 20px;
+        }
+
+        .auth-panel-right {
+            padding: 36px 26px;
+        }
+    }
+</style>
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <!-- Left decorative panel -->
+        <div class="auth-panel-left">
+            <div style="margin-bottom:32px;">
+                <div style="color:#52b788;font-weight:800;font-size:1.4rem;margin-bottom:6px;">
+                    <i class="fas fa-leaf"></i> KrishiMitra
+                </div>
+                <div style="color:rgba(255,255,255,0.45);font-size:0.82rem;">{{ t('login_tagline') }}</div>
+            </div>
+            <p class="left-quote" style="font-style:normal;font-size:1.05rem;line-height:1.8;">
+                {{ t('login_desc') }}
+            </p>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+                <div style="display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.7);font-size:0.85rem;">
+                    <i class="fas fa-check-circle" style="color:#52b788;"></i> {{ t('login_feature1') }}
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.7);font-size:0.85rem;">
+                    <i class="fas fa-check-circle" style="color:#52b788;"></i> {{ t('login_feature2') }}
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.7);font-size:0.85rem;">
+                    <i class="fas fa-check-circle" style="color:#52b788;"></i> {{ t('login_feature3') }}
+                </div>
+            </div>
+            <div class="mt-auto pt-5" style="color:rgba(255,255,255,0.25);font-size:0.75rem;">
+                {{ t('login_designed') }}
+            </div>
+        </div>
+
+        <!-- Right form panel -->
+        <div class="auth-panel-right">
+            <h2 style="font-weight:900;color:#1a2e1a;font-size:1.8rem;margin-bottom:6px;">{{ t('welcome_back') }}</h2>
+            <p style="color:#9ca3af;font-size:0.92rem;margin-bottom:36px;">{{ t('sign_in_account') }}</p>
+
+            <form method="POST" id="loginForm" novalidate>
+                <div>
+                    <div class="auth-label">{{ t('username') }}</div>
+                    <div class="auth-input-wrap">
+                        <i class="fas fa-user icon-prefix"></i>
+                        <input type="text" name="username" id="username" class="auth-input"
+                            placeholder="{{ t('username') }}" required autocomplete="username">
+                    </div>
+                </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div class="auth-label">{{ t('password') }}</div>
+                    </div>
+                    <div class="auth-input-wrap">
+                        <i class="fas fa-lock icon-prefix"></i>
+                        <input type="password" name="password" id="password" class="auth-input"
+                            placeholder="{{ t('password') }}" required autocomplete="current-password">
+                        <button type="button" class="toggle-pw" onclick="togglePw('password','eyeIcon')">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-auth mt-2">
+                    <i class="fas fa-sign-in-alt"></i>&nbsp; {{ t('sign_in') }}
+                </button>
+            </form>
+
+            <p style="text-align:center;color:#9ca3af;font-size:0.88rem;margin-top:24px;">
+                {{ t('new_to_krishimitra') }}&nbsp;
+                <a href="/register" style="color:#11998e;font-weight:700;text-decoration:none;">{{
+                    t('create_free_account') }}</a>
+            </p>
+
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePw(inputId, iconId) {
+        const inp = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            inp.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+</script>
+{% endblock %}
